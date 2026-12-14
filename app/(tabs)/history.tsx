@@ -1513,3 +1513,4 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
 });
+export { TransactionRow as HistoryRow };

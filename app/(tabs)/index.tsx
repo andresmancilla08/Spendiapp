@@ -880,3 +880,4 @@ const styles = StyleSheet.create({
   noCardsBannerTitle: { fontSize: 14, fontFamily: Fonts.semiBold, marginBottom: 2 },
   noCardsBannerSub: { fontSize: 12, fontFamily: Fonts.regular, lineHeight: 17 },
 });
+export { TransactionRow as HomeRow };
