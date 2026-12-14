@@ -45,10 +45,10 @@ interface Feature {
 // que nadie lee.
 const APP_FEATURES: Feature[] = [
   {
-    icon: 'calendar-outline',
+    icon: 'receipt-outline',
     colorKey: 'primary',
-    titleKey: 'whatsNew.cardDate.title',
-    items: ['whatsNew.cardDate.item1'],
+    titleKey: 'whatsNew.movementCard.title',
+    items: ['whatsNew.movementCard.item1'],
   },
 ];
 export default function WhatsNew({ visible, onDismiss }: WhatsNewProps) {

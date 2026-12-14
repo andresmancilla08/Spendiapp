@@ -8,12 +8,12 @@ import {
   Animated,
 } from 'react-native';
 import BalanceCard from '../../components/BalanceCard';
-import CategoryIcon from '../../components/CategoryIcon';
 import * as Haptics from 'expo-haptics';
 import ScreenBackground from '../../components/ScreenBackground';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppIcon from '../../components/AppIcon';
-import { useTxRelation, TxRelationNotch, TxRelationTier } from '../../components/TxRelation';
+import { useTxRelation, TxRelationLine } from '../../components/TxRelation';
+import TxMiniTile from '../../components/TxMiniTile';
 import HomeHeader, { HOME_HEADER_HEIGHT } from '../../components/HomeHeader';
 import { useProMotion } from '../../hooks/useProMotion';
 import { effectiveAmount, groupAmount } from '../../utils/sharedCalc';
@@ -128,56 +128,52 @@ function TransactionRow({ item, isLast, cardsMap, onPress, customCatMap }: {
       onPress={onPress}
       activeOpacity={0.7}
     >
+      {/* Diseño C, igual que en el historial: nombre a todo el ancho (hasta 3 líneas) y debajo
+          mini ícono, hace cuánto, tarjeta y monto. */}
       <View style={styles.txRow}>
-        <View style={styles.txIconSlot}>
-          <View style={[styles.txIconWrap, { backgroundColor: colors.surfaceSecondary }]}>
-            <CategoryIcon icon={cat.icon} size={20} color={cat.color} />
-          </View>
-          {relation && <TxRelationNotch relation={relation} />}
-        </View>
-        <View style={styles.txMeta}>
-          <Text style={[styles.txTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-            {descLabel}
+        <Text style={[styles.txTitle, { color: colors.textPrimary }]} numberOfLines={3}>
+          {descLabel}
+        </Text>
+        <View style={styles.txSubrow}>
+          <TxMiniTile icon={cat.icon} tint={cat.color} />
+          <Text style={[styles.txTime, styles.txCat, { color: colors.textTertiary }]} numberOfLines={1}>
+            {timeAgo(item.date, t)}
           </Text>
-          <View style={styles.txSubrow}>
-            <Text style={[styles.txTime, styles.txCat, { color: colors.textTertiary }]} numberOfLines={1}>
-              {timeAgo(item.date, t)}
-            </Text>
-            {card && (
+          {card && (
+            <View style={[
+              styles.txCardChip,
+              { backgroundColor: card.type === 'credit' ? colors.primaryLight : `${colors.tertiary}18` },
+            ]}>
+              <Text
+                style={[styles.txCardChipText, { color: card.type === 'credit' ? colors.primary : colors.tertiary }]}
+                numberOfLines={1}
+              >
+                {card.nickname ? `${card.bankName} · ${card.nickname}` : card.bankName}
+              </Text>
               <View style={[
-                styles.txCardChip,
-                { backgroundColor: card.type === 'credit' ? colors.primaryLight : `${colors.tertiary}18` },
+                styles.txCardTypeBadge,
+                { backgroundColor: card.type === 'credit' ? `${colors.primary}28` : `${colors.tertiary}28` },
               ]}>
-                <Text
-                  style={[styles.txCardChipText, { color: card.type === 'credit' ? colors.primary : colors.tertiary }]}
-                  numberOfLines={1}
-                >
-                  {card.nickname ? `${card.bankName} · ${card.nickname}` : card.bankName}
+                <Text style={[styles.txCardTypeBadgeText, { color: card.type === 'credit' ? colors.primary : colors.tertiary }]}>
+                  {card.type === 'credit' ? 'C' : 'D'}
                 </Text>
-                <View style={[
-                  styles.txCardTypeBadge,
-                  { backgroundColor: card.type === 'credit' ? `${colors.primary}28` : `${colors.tertiary}28` },
-                ]}>
-                  <Text style={[styles.txCardTypeBadgeText, { color: card.type === 'credit' ? colors.primary : colors.tertiary }]}>
-                    {card.type === 'credit' ? 'C' : 'D'}
-                  </Text>
-                </View>
               </View>
+            </View>
+          )}
+          <View style={styles.txSpacer} />
+          <View style={styles.txAmountCol}>
+            <Text style={[styles.txAmount, { color: isExpense ? colors.error : colors.secondary }]} numberOfLines={1}>
+              {`${isExpense ? '−' : '+'}${formatCurrency(shownAmount)}`}
+            </Text>
+            {ofTotal && (
+              <Text style={[styles.txOf, { color: colors.textSecondary }]} numberOfLines={1}>
+                {ofTotal}
+              </Text>
             )}
           </View>
         </View>
-        <View style={styles.txAmountCol}>
-          <Text style={[styles.txAmount, { color: isExpense ? colors.error : colors.secondary }]} numberOfLines={1}>
-            {`${isExpense ? '−' : '+'}${formatCurrency(shownAmount)}`}
-          </Text>
-          {ofTotal && (
-            <Text style={[styles.txOf, { color: colors.textSecondary }]} numberOfLines={1}>
-              {ofTotal}
-            </Text>
-          )}
-        </View>
+        {relation && <TxRelationLine relation={relation} />}
       </View>
-      {relation && <TxRelationTier relation={relation} indent={74} />}
     </TouchableOpacity>
   );
 }
@@ -828,25 +824,26 @@ const styles = StyleSheet.create({
   // Transactions
   txCard: { borderRadius: 20, marginBottom: 16, overflow: 'hidden' },
   txRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 12,
+    paddingVertical: 12,
   },
-  txIconSlot: { flexShrink: 0 },
-  txIconWrap: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  txMeta: { flex: 1, minWidth: 0 },
-  txTitle: { fontSize: 14, fontFamily: Fonts.semiBold },
-  txSubrow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3 },
+  // Nombre completo a todo el ancho; desde la 3.ª línea se corta con puntos.
+  txTitle: {
+    fontSize: 14,
+    lineHeight: 19,
+    fontFamily: Fonts.semiBold,
+    ...(Platform.OS === 'web' ? ({ overflowWrap: 'anywhere' } as object) : null),
+  },
+  txSubrow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, minWidth: 0 },
   // La hora no se trunca salvo que sea larguísima; el chip de tarjeta absorbe el apretón.
-  txCat: { flexShrink: 0, maxWidth: '58%' },
+  txCat: { flexShrink: 0, maxWidth: '40%' },
   txTime: { fontSize: 12, fontFamily: Fonts.regular },
-  txAmountCol: { flexShrink: 0, maxWidth: '42%', alignItems: 'flex-end', justifyContent: 'center' },
+  txSpacer: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  txAmountCol: { flexShrink: 0, alignItems: 'flex-end', justifyContent: 'center' },
   // El importe es el héroe: +2pt sobre el título y tracking negativo.
   txAmount: { fontSize: 16, fontFamily: Fonts.bold, letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
   txOf: { fontSize: 11, fontFamily: Fonts.semiBold, marginTop: 1, fontVariant: ['tabular-nums'] },
-  txCardChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, flexShrink: 4 },
+  txCardChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, flexShrink: 1, minWidth: 0 },
   txCardChipText: { fontSize: 10, fontFamily: Fonts.semiBold, flexShrink: 1 },
   txCardTypeBadge: { paddingHorizontal: 4, paddingVertical: 1, borderRadius: 5 },
   txCardTypeBadgeText: { fontSize: 9, fontFamily: Fonts.bold },

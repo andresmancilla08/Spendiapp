@@ -1,12 +1,9 @@
 // components/TxRelation.tsx
 // Relación social de una transacción (gasto compartido, cobro, o ingreso enviado/recibido).
-// Un solo sitio resuelve texto + tono + iniciales, y expone las dos piezas visuales que
-// consumen el card del home y del historial:
-//   · TxRelationNotch — inicial del amigo enganchada al ícono de categoría (identifica de un vistazo)
-//   · TxRelationTier  — pie del card, indentado bajo el título de SU fila (pertenencia inequívoca)
+// Un solo sitio resuelve texto + tono + iniciales, y expone la pieza visual que consumen el
+// card del home y del historial: TxRelationLine, avatar con iniciales + frase al pie del card.
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import AppIcon from './AppIcon';
 import { useTheme } from '../context/ThemeContext';
 import { Fonts } from '../config/fonts';
 import type { Transaction } from '../types/transaction';
@@ -92,62 +89,37 @@ export function useTxRelation(item: Transaction): TxRelation | null {
   };
 }
 
-// ── Piezas visuales ──────────────────────────────────────────────────────────
+// ── Pieza visual ─────────────────────────────────────────────────────────────
 
 /**
- * Inicial del amigo enganchada al ícono de categoría. Relleno sólido del tono con borde del
- * color de la superficie: se lee como avatar recortado sobre el ícono, no como badge de
- * notificación. El padre debe ser `position: relative`.
+ * Línea de relación al pie del card: avatar con las iniciales del amigo y la frase, con el
+ * nombre en negrita. Va bajo la fila de categoría/monto, a todo el ancho del card (diseño C:
+ * sin columna de ícono, así que ya no hay notch ni indentación que alinear).
+ *
+ * `isPaid` importa para el contraste: la fila pagada tiñe el fondo con `primaryLight`.
  */
-export function TxRelationNotch({ relation }: { relation: TxRelation }) {
+export function TxRelationLine({ relation, isPaid }: { relation: TxRelation; isPaid?: boolean }) {
   const { colors } = useTheme();
   const tint = relation.tone === 'primary' ? colors.primary : colors.secondary;
   const deep = relation.tone === 'primary' ? colors.primaryDark : colors.secondaryDark;
+  const bg = isPaid ? colors.primaryLight : colors.surface;
   // Hay tonos medios (p.ej. deepWater light secondary) donde ni el texto claro ni el oscuro
-  // llegan a 4.5:1 sobre el tono: en ese caso el relleno pasa al tono oscuro, que sí admite texto.
-  const textCandidates = [colors.surface, colors.textPrimary];
-  const fill = contrastRatio(readableOn(tint, textCandidates), tint) >= 4.5 ? tint : deep;
-  return (
-    <View style={[styles.notch, { backgroundColor: fill, borderColor: colors.surface }]}>
-      <Text style={[styles.notchText, { color: readableOn(fill, textCandidates) }]} numberOfLines={1}>
-        {relation.initials}
-      </Text>
-    </View>
-  );
-}
-
-/**
- * Pie del card: la relación como una línea indentada bajo el texto de SU fila.
- *
- * Sin fondo ni borde propios y alineada con el título (`indent`), para que se lea como parte
- * del movimiento y no como una barra entre dos tarjetas — que era el problema de la franja
- * a ancho completo.
- *
- * `isPaid` importa para el contraste: la fila pagada tiñe el fondo con `primaryLight`.
- * `indent` = padding del card + ancho del ícono + gap (42+12+16 en historial, 46+12+16 en home).
- */
-export function TxRelationTier({
-  relation,
-  isPaid,
-  indent = 70,
-}: {
-  relation: TxRelation;
-  isPaid?: boolean;
-  indent?: number;
-}) {
-  const { colors } = useTheme();
-  const deep = relation.tone === 'primary' ? colors.primaryDark : colors.secondaryDark;
-  const color = readableOn(isPaid ? colors.primaryLight : colors.surface, [deep, colors.textPrimary]);
-  // El nombre, en negrita dentro de la frase.
+  // llegan a 4.5:1 sobre el tono: en ese caso el avatar pasa al tono oscuro, que sí admite texto.
+  const avatarInk = [colors.surface, colors.textPrimary];
+  const fill = contrastRatio(readableOn(tint, avatarInk), tint) >= 4.5 ? tint : deep;
+  const color = readableOn(bg, [deep, colors.textPrimary]);
   const { before, name, after } = splitByPerson(relation.label, relation.person);
   return (
-    <View style={[styles.tier, { paddingLeft: indent }]}>
-      <AppIcon name={relation.icon} size={12} color={color} />
-      {/* numberOfLines: un nombre de 40+ caracteres no debe saltar a una segunda línea
-          y romper la alineación con el título. */}
-      <Text style={[styles.tierText, { color }]} numberOfLines={1}>
+    <View style={styles.line}>
+      <View style={[styles.avatar, { backgroundColor: fill }]}>
+        <Text style={[styles.avatarText, { color: readableOn(fill, avatarInk) }]} numberOfLines={1}>
+          {relation.initials}
+        </Text>
+      </View>
+      {/* Una sola línea: un nombre de 40+ caracteres no debe hacer crecer la fila. */}
+      <Text style={[styles.lineText, { color }]} numberOfLines={1}>
         {before}
-        {!!name && <Text style={styles.tierName}>{name}</Text>}
+        {!!name && <Text style={styles.lineName}>{name}</Text>}
         {after}
       </Text>
     </View>
@@ -155,27 +127,17 @@ export function TxRelationTier({
 }
 
 const styles = StyleSheet.create({
-  notch: {
-    position: 'absolute',
-    right: -4,
-    bottom: -4,
-    minWidth: 22,
-    height: 22,
-    paddingHorizontal: 4,
-    borderRadius: 11,
-    borderWidth: 2,
+  line: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
+  avatar: {
+    minWidth: 20,
+    height: 18,
+    paddingHorizontal: 5,
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  notchText: { fontSize: 10.5, fontFamily: Fonts.bold, letterSpacing: 0.2 },
-  tier: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingRight: 16,
-    paddingBottom: 11,
-    marginTop: -3,
-  },
-  tierText: { fontSize: 11.5, fontFamily: Fonts.regular, flexShrink: 1 },
-  tierName: { fontFamily: Fonts.bold },
+  avatarText: { fontSize: 9.5, fontFamily: Fonts.bold, letterSpacing: 0.2 },
+  lineText: { fontSize: 12, lineHeight: 16, fontFamily: Fonts.regular, flexShrink: 1 },
+  lineName: { fontFamily: Fonts.bold },
 });

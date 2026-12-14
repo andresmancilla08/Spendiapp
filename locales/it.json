@@ -1073,9 +1073,9 @@
     "title": "Cosa c’è di nuovo?",
     "subtitle": "Ecco cosa è cambiato in Spendia.",
     "dismiss": "Ho capito",
-    "cardDate": {
-      "title": "La data che scegli è quella che salviamo",
-      "item1": "Con la carta di credito, la spesa non passa più da sola al 1° del mese successivo per la data di chiusura"
+    "movementCard": {
+      "title": "Vedi il nome completo di ogni movimento",
+      "item1": "Il nome ora sta in alto, su tutta la larghezza della card e fino a 3 righe, nello storico e nella home"
     }
   },
   "incomeClaim": {

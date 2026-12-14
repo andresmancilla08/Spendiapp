@@ -352,3 +352,10 @@ prototipo: `docs/simulador-presupuesto-propuestas.html`. Aritmética: `utils/sal
 - **Qué:** un gasto con tarjeta de crédito se guarda (y sus cuotas arrancan) en la fecha elegida. Se borró `isCutoffAdjusted` / `effectivePurchaseDate` y el aviso «Fecha ajustada…»; el simulador de compras arranca hoy.
 - **Por qué:** la regla pasaba al 1 del mes siguiente todo gasto con día ≤ corte. Un gasto del 1 de noviembre aparecía en diciembre, y además estaba al revés: lo que se corre de ciclo es lo comprado DESPUÉS del corte.
 - **Descartado:** invertir la regla (sigue moviendo la fecha que el usuario eligió) y dejarla con un aviso más visible.
+
+## Card de movimiento: diseño C, nombre completo (v2.75.0, 2026-12-14)
+- **Qué:** el card del historial (Pendientes/Pagados) y del home pasa al diseño C: sin columna de ícono, el nombre arriba a todo el ancho (hasta 3 líneas) y una sola fila debajo con mini ícono, categoría/hace cuánto, Fijo, tarjeta y monto. La relación social pasa de notch + pie indentado (`TxRelationNotch`/`TxRelationTier`, borrados) a `TxRelationLine` (avatar con iniciales + frase).
+- **Por qué:** el nombre iba en una línea compartida con el chip Fijo y la columna del monto, y se cortaba con puntos. Andrés eligió la C entre tres propuestas (A nombre arriba con ícono, B monto arriba, C compacta) porque da todo el ancho al nombre sin hacer el card mucho más alto.
+- **Descartado:** A (el monto baja pero el ícono sigue robando ancho) y B (card más alto).
+- **Estado:** vigente.
+
