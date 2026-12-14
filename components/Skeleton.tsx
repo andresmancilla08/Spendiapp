@@ -66,14 +66,17 @@ export function SummaryCardsSkeleton() {
 
 // ── Skeleton para una fila de transacción ────────────────────────
 export function TransactionRowSkeleton() {
+  // Misma silueta que el card de movimiento (diseño C): nombre arriba a todo el ancho y,
+  // debajo, mini ícono + categoría a la izquierda y monto a la derecha.
   return (
     <View style={skeletonStyles.txRow}>
-      <Skeleton width={46} height={46} borderRadius={14} />
+      <Skeleton width="72%" height={14} borderRadius={6} />
       <View style={skeletonStyles.txMeta}>
-        <Skeleton width="70%" height={14} borderRadius={6} />
-        <Skeleton width="40%" height={11} borderRadius={5} style={{ marginTop: 6 } as any} />
+        <Skeleton width={22} height={22} borderRadius={7} />
+        <Skeleton width={70} height={11} borderRadius={5} />
+        <View style={{ flex: 1 }} />
+        <Skeleton width={72} height={14} borderRadius={6} />
       </View>
-      <Skeleton width={64} height={14} borderRadius={6} />
     </View>
   );
 }
@@ -161,15 +164,14 @@ const skeletonStyles = StyleSheet.create({
     overflow: 'hidden',
   },
   txRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    gap: 12,
   },
   txMeta: {
-    flex: 1,
-    gap: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 9,
   },
   insightCard: {
     borderRadius: 20,

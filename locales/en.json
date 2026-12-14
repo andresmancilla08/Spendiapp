@@ -1073,9 +1073,9 @@
     "title": "What’s new?",
     "subtitle": "Here’s what changed in Spendia.",
     "dismiss": "Got it",
-    "cardDate": {
-      "title": "The date you pick is the date we save",
-      "item1": "With a credit card, the expense no longer jumps to the 1st of next month because of the cutoff day"
+    "movementCard": {
+      "title": "See the full name of every transaction",
+      "item1": "The name now sits on top, across the whole card and up to 3 lines, in History and on Home"
     }
   },
   "incomeClaim": {
