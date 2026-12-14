@@ -836,16 +836,16 @@ const styles = StyleSheet.create({
   },
   txSubrow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, minWidth: 0 },
   // La hora no se trunca salvo que sea larguísima; el chip de tarjeta absorbe el apretón.
-  txCat: { flexShrink: 0, maxWidth: '40%' },
+  txCat: { flexShrink: 0, maxWidth: '34%' },
   txTime: { fontSize: 12, fontFamily: Fonts.regular },
   txSpacer: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
   txAmountCol: { flexShrink: 0, alignItems: 'flex-end', justifyContent: 'center' },
   // El importe es el héroe: +2pt sobre el título y tracking negativo.
   txAmount: { fontSize: 16, fontFamily: Fonts.bold, letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
   txOf: { fontSize: 11, fontFamily: Fonts.semiBold, marginTop: 1, fontVariant: ['tabular-nums'] },
-  txCardChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, flexShrink: 1, minWidth: 0 },
+  txCardChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, flexShrink: 1, minWidth: 0, overflow: 'hidden' },
   txCardChipText: { fontSize: 10, fontFamily: Fonts.semiBold, flexShrink: 1 },
-  txCardTypeBadge: { paddingHorizontal: 4, paddingVertical: 1, borderRadius: 5 },
+  txCardTypeBadge: { flexShrink: 0, paddingHorizontal: 4, paddingVertical: 1, borderRadius: 5 },
   txCardTypeBadgeText: { fontSize: 9, fontFamily: Fonts.bold },
 
   // Empty

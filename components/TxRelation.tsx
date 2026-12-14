@@ -11,7 +11,6 @@ import { initialsOf, readableOn, contrastRatio, splitByPerson } from '../utils/t
 
 export interface TxRelation {
   label: string;
-  icon: 'people-outline' | 'gift-outline' | 'send-outline';
   tone: 'primary' | 'secondary';
   /** 1-2 iniciales del amigo, con sufijo `+n` cuando hay más participantes. */
   initials: string;
@@ -27,7 +26,6 @@ export function useTxRelation(item: Transaction): TxRelation | null {
   if (item.isSentIncome && item.sentByName) {
     return {
       label: t('sentIncome.chip.sentBy', { name: item.sentByName }),
-      icon: 'gift-outline',
       tone: 'secondary',
       initials: initialsOf(item.sentByName),
       person: item.sentByName,
@@ -38,7 +36,6 @@ export function useTxRelation(item: Transaction): TxRelation | null {
   if (item.sentIncomeTransactionId && item.sentIncomeToName) {
     return {
       label: t('sentIncome.chip.sentTo', { name: item.sentIncomeToName }),
-      icon: 'send-outline',
       tone: 'primary',
       initials: initialsOf(item.sentIncomeToName),
       person: item.sentIncomeToName,
@@ -69,7 +66,6 @@ export function useTxRelation(item: Transaction): TxRelation | null {
         });
     return {
       label,
-      icon: 'people-outline',
       tone: 'primary',
       initials: initialsOf(nameOf(others[0])) + extra,
       person,
@@ -82,7 +78,6 @@ export function useTxRelation(item: Transaction): TxRelation | null {
   const name = (owner ? nameOf(owner) : '') || item.sharedOwnerUserName || '…';
   return {
     label: t(isClaim ? 'sharedExpense.chip.youOwe' : 'sharedExpense.chip.sharedBy', { name }),
-    icon: 'people-outline',
     tone: 'primary',
     initials: initialsOf(name),
     person: name,
