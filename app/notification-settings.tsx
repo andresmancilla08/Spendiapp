@@ -194,7 +194,7 @@ export default function NotificationSettingsScreen() {
             <AppIcon name="notifications-outline" size={22} color={readableTint(colors.success, colors.successLight)} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.statusTitle, { color: colors.textPrimary }]}>{t('notifSettings.status.on')}</Text>
-              <Text style={[styles.statusSub, { color: colors.textSecondary }]}>{t('notifSettings.status.onSub', { device })}</Text>
+              <Text style={[styles.statusSub, { color: readableTint(colors.textSecondary, colors.successLight) }]}>{t('notifSettings.status.onSub', { device })}</Text>
             </View>
             <Pressable
               onPress={handleTest}

@@ -1060,7 +1060,6 @@
     "title": "Notifiche",
     "empty": "Nessuna notifica",
     "emptySub": "Le tue notifiche appariranno qui",
-    "markAllRead": "Segna tutto come letto",
     "friend_request": "{{name}} ti ha inviato una richiesta di amicizia",
     "friend_accepted": "{{name}} ha accettato la tua richiesta di amicizia",
     "timeAgo": {
@@ -1073,7 +1072,6 @@
       "inDays": "Tra {{n}} giorni",
       "yesterday": "Ieri"
     },
-    "pageDesc": "Rimani aggiornato con le ultime novità",
     "delete": "Elimina notifica",
     "shared_transaction_added": "{{fromDisplayName}} ha condiviso una spesa con te: {{description}}",
     "shared_transaction_updated": "{{fromDisplayName}} ha aggiornato una spesa condivisa: {{description}}",
@@ -1084,7 +1082,38 @@
     "sent_income_deleted": "{{name}} ha eliminato l'entrata inviata: {{description}}",
     "sent_income_delete_request": "{{fromDisplayName}} richiede di eliminare l’entrata inviata: {{description}}",
     "income_claim_added": "{{fromDisplayName}} ha registrato che ti deve: {{description}}",
-    "external_participant_joined": "{{participantDisplayName}} si è unito alla tua spesa condivisa: {{description}}"
+    "external_participant_joined": "{{participantDisplayName}} si è unito alla tua spesa condivisa: {{description}}",
+    "readAll": "Leggi tutte",
+    "filters": {
+      "all": "Tutte",
+      "unread": "Non lette",
+      "friends": "Amici"
+    },
+    "groups": {
+      "today": "Oggi",
+      "week": "Questa settimana",
+      "earlier": "Prima"
+    },
+    "newTag": "Nuova",
+    "unreadA11y": "Non letta",
+    "requestAccepted": "Ora siete amici",
+    "accept": "Accetta",
+    "acceptA11y": "Accetta la richiesta di {{name}}",
+    "later": "Non ora",
+    "laterToast": "La richiesta resta in I miei amici › Richieste",
+    "deleted": "Notifica eliminata",
+    "deleteShort": "Elimina",
+    "actionError": "Impossibile completare. Riprova.",
+    "loading": "Caricamento notifiche",
+    "emptyUnread": "Sei in pari",
+    "emptyUnreadSub": "Non hai notifiche non lette.",
+    "swipeHint": "Scorri a sinistra per eliminare",
+    "pushBanner": {
+      "title": "Attiva gli avvisi per restare informato anche con Spendia chiusa",
+      "cta": "Attiva avvisi",
+      "hint": "Apre Profilo › Avvisi",
+      "dismiss": "Nascondi questo avviso"
+    }
   },
   "whatsNew": {
     "version": "Novità · v{{version}}",

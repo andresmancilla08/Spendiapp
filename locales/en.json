@@ -1060,7 +1060,6 @@
     "title": "Notifications",
     "empty": "No notifications yet",
     "emptySub": "Your notifications will appear here",
-    "markAllRead": "Mark all as read",
     "friend_request": "{{name}} sent you a friend request",
     "friend_accepted": "{{name}} accepted your friend request",
     "timeAgo": {
@@ -1073,7 +1072,6 @@
       "inDays": "In {{n}} days",
       "yesterday": "Yesterday"
     },
-    "pageDesc": "Stay up to date with the latest updates",
     "delete": "Delete notification",
     "shared_transaction_added": "{{fromDisplayName}} shared an expense with you: {{description}}",
     "shared_transaction_updated": "{{fromDisplayName}} updated a shared expense: {{description}}",
@@ -1084,7 +1082,38 @@
     "sent_income_deleted": "{{name}} deleted the sent income: {{description}}",
     "sent_income_delete_request": "{{fromDisplayName}} requests to delete the sent income: {{description}}",
     "income_claim_added": "{{fromDisplayName}} registered that they owe you: {{description}}",
-    "external_participant_joined": "{{participantDisplayName}} joined your shared expense: {{description}}"
+    "external_participant_joined": "{{participantDisplayName}} joined your shared expense: {{description}}",
+    "readAll": "Read all",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "friends": "Friends"
+    },
+    "groups": {
+      "today": "Today",
+      "week": "This week",
+      "earlier": "Earlier"
+    },
+    "newTag": "New",
+    "unreadA11y": "Unread",
+    "requestAccepted": "You're now friends",
+    "accept": "Accept",
+    "acceptA11y": "Accept {{name}}'s request",
+    "later": "Not now",
+    "laterToast": "The request stays in My friends › Requests",
+    "deleted": "Notification deleted",
+    "deleteShort": "Delete",
+    "actionError": "Couldn't complete it. Please try again.",
+    "loading": "Loading notifications",
+    "emptyUnread": "You're all caught up",
+    "emptyUnreadSub": "You have no unread notifications.",
+    "swipeHint": "Swipe left to delete",
+    "pushBanner": {
+      "title": "Turn on alerts to stay informed even when Spendia is closed",
+      "cta": "Turn on alerts",
+      "hint": "Opens Profile › Alerts",
+      "dismiss": "Hide this notice"
+    }
   },
   "whatsNew": {
     "version": "What’s new · v{{version}}",

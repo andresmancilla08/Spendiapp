@@ -308,7 +308,7 @@ function AppearanceSheet({ visible, onClose, paletteLabel }: { visible: boolean;
               accessibilityState={{ checked: on }}
               style={[styles.segBtn, on && { backgroundColor: colors.textPrimary }]}
             >
-              <Text style={[styles.segText, { color: on ? onInk : colors.textSecondary }]}>{t(`profile.theme.${m}`)}</Text>
+              <Text style={[styles.segText, { color: on ? onInk : readableTint(colors.textSecondary, colors.surfaceSecondary) }]}>{t(`profile.theme.${m}`)}</Text>
             </Pressable>
           );
         })}

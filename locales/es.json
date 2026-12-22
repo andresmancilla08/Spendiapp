@@ -1060,7 +1060,6 @@
     "title": "Notificaciones",
     "empty": "Sin notificaciones",
     "emptySub": "Aquí aparecerán tus notificaciones",
-    "markAllRead": "Marcar todo como leído",
     "friend_request": "{{name}} te envió una solicitud de amistad",
     "friend_accepted": "{{name}} aceptó tu solicitud de amistad",
     "timeAgo": {
@@ -1073,7 +1072,6 @@
       "inDays": "En {{n}} días",
       "yesterday": "Ayer"
     },
-    "pageDesc": "Mantente al día con las novedades",
     "delete": "Eliminar notificación",
     "shared_transaction_added": "{{fromDisplayName}} compartió un gasto contigo: {{description}}",
     "shared_transaction_updated": "{{fromDisplayName}} actualizó un gasto compartido: {{description}}",
@@ -1084,7 +1082,38 @@
     "sent_income_deleted": "{{name}} eliminó el ingreso enviado: {{description}}",
     "sent_income_delete_request": "{{fromDisplayName}} solicita eliminar el ingreso enviado: {{description}}",
     "income_claim_added": "{{fromDisplayName}} registró que te debe: {{description}}",
-    "external_participant_joined": "{{participantDisplayName}} se unió a tu gasto compartido: {{description}}"
+    "external_participant_joined": "{{participantDisplayName}} se unió a tu gasto compartido: {{description}}",
+    "readAll": "Leer todas",
+    "filters": {
+      "all": "Todas",
+      "unread": "Sin leer",
+      "friends": "Amigos"
+    },
+    "groups": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "earlier": "Antes"
+    },
+    "newTag": "Nueva",
+    "unreadA11y": "Sin leer",
+    "requestAccepted": "Ya son amigos",
+    "accept": "Aceptar",
+    "acceptA11y": "Aceptar la solicitud de {{name}}",
+    "later": "Ahora no",
+    "laterToast": "La solicitud sigue en Mis amigos › Solicitudes",
+    "deleted": "Notificación borrada",
+    "deleteShort": "Borrar",
+    "actionError": "No se pudo completar. Intenta de nuevo.",
+    "loading": "Cargando notificaciones",
+    "emptyUnread": "Estás al día",
+    "emptyUnreadSub": "No tienes notificaciones sin leer.",
+    "swipeHint": "Desliza a la izquierda para borrar",
+    "pushBanner": {
+      "title": "Activa los avisos para enterarte aunque Spendia esté cerrada",
+      "cta": "Activar avisos",
+      "hint": "Abre Perfil › Avisos",
+      "dismiss": "Ocultar este aviso"
+    }
   },
   "whatsNew": {
     "version": "Novedades · v{{version}}",
