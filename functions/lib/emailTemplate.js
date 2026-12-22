@@ -96,7 +96,7 @@ function generateOtpEmail({ otpCode, primary, primaryLight, primaryDark, expirat
 
                     <!-- Dígitos -->
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0"
-                           aria-label="Código de verificación de 4 dígitos"
+                           aria-label="Código de verificación de 6 dígitos"
                            style="margin:0 auto;">
                       <tr>
                         ${digitCells}

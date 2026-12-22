@@ -3,14 +3,29 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // Campos sensibles que solo el Admin SDK puede modificar
-    function noSensitiveFieldsModified() {
-      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
-      return !changedKeys.hasAny([
-        'isPremium', 'premiumExpiry', 'premiumWelcomeSeen',
+    // `pinV2`/`pinSetAt`: solo `resetPinWithOtp` (servidor) puede decir que el
+    // PIN ya es propio. Si el cliente pudiera marcarlo, quien entrara con el PIN
+    // por defecto de la migración se lo cambiaba sin probar que el correo es suyo.
+    // `_srv`/`_honeypotRevertAt`: marcas internas del panel y del vigilante.
+    function sensitiveUserFields() {
+      return [
+        'isPremium', 'premiumExpiry', 'premiumWelcomeSeen', 'premiumSince',
         'isBlocked', 'blockedUntil', 'blockedReason',
         'premiumPaymentRef', 'isAdmin', 'adminLevel',
-        'customClaims', 'role'
-      ]);
+        'customClaims', 'role',
+        'pinV2', 'pinSetAt', 'pinMigratedAt', 'pinRotatedAt',
+        '_srv', '_honeypotRevertAt'
+      ];
+    }
+
+    function noSensitiveFieldsModified() {
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+      return !changedKeys.hasAny(sensitiveUserFields());
+    }
+
+    // El dueño de un documento no puede pasárselo a otra cuenta al editarlo.
+    function ownerUnchanged(field) {
+      return request.resource.data.get(field, null) == resource.data.get(field, null);
     }
 
     match /transactions/{docId} {
@@ -39,12 +54,26 @@ service cloud.firestore {
       // (`error || true` sale `true`), pero basta reordenar las cláusulas para que
       // el error de un campo ausente vuelva a denegar. Es el mismo patrón que dejó
       // tres semanas sin poder editar un gasto.
+      // Copias en la cuenta de OTRA persona: antes bastaba con marcarlas como
+      // compartidas o como ingreso enviado para colarle un movimiento a cualquiera.
+      // Ahora tienen que venir en el mismo lote que su origen: el documento de
+      // coordinación del gasto compartido (que la incluye como participante) o el
+      // gasto del remitente que la enlaza. `getAfter` ve el estado tras el lote.
       allow create: if request.auth != null && (
         request.auth.uid == request.resource.data.userId ||
         (request.resource.data.get('isShared', false) == true &&
-         request.auth.uid == request.resource.data.get('sharedOwnerUid', '')) ||
+         request.auth.uid == request.resource.data.get('sharedOwnerUid', '') &&
+         request.resource.data.get('sharedId', '') is string &&
+         request.resource.data.get('sharedId', '') != '' &&
+         getAfter(/databases/$(database)/documents/sharedTransactions/$(request.resource.data.sharedId)).data.ownerUid == request.auth.uid &&
+         request.resource.data.userId in getAfter(/databases/$(database)/documents/sharedTransactions/$(request.resource.data.sharedId)).data.participantUids) ||
         (request.resource.data.get('isSentIncome', false) == true &&
-         request.auth.uid == request.resource.data.get('sentByUid', ''))
+         request.auth.uid == request.resource.data.get('sentByUid', '') &&
+         request.resource.data.get('sentByTransactionId', '') is string &&
+         request.resource.data.get('sentByTransactionId', '') != '' &&
+         getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.sentByTransactionId)).data.userId == request.auth.uid &&
+         getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.sentByTransactionId)).data.get('sentIncomeTransactionId', '') == docId &&
+         getAfter(/databases/$(database)/documents/transactions/$(request.resource.data.sentByTransactionId)).data.get('sentIncomeToUid', '') == request.resource.data.userId)
       );
       allow delete: if request.auth != null && (
         request.auth.uid == resource.data.userId ||
@@ -84,17 +113,20 @@ service cloud.firestore {
     }
 
     match /cards/{docId} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow read, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow update: if request.auth != null && request.auth.uid == resource.data.userId && ownerUnchanged('userId');
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
     }
 
     match /budgets/{docId} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow read, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow update: if request.auth != null && request.auth.uid == resource.data.userId && ownerUnchanged('userId');
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
     }
 
     match /categories/{docId} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow read, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow update: if request.auth != null && request.auth.uid == resource.data.userId && ownerUnchanged('userId');
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
     }
 
@@ -103,7 +135,10 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if request.auth != null && request.auth.uid == userId;
       allow list: if false;
-      allow create: if request.auth != null && request.auth.uid == userId;
+      // Al crear la cuenta tampoco: sin esto cualquiera se registraba con
+      // `isAdmin: true` y el vigilante (que solo miraba cambios) no lo veía.
+      allow create: if request.auth != null && request.auth.uid == userId
+        && !request.resource.data.keys().hasAny(sensitiveUserFields());
       allow update: if request.auth != null && request.auth.uid == userId && noSensitiveFieldsModified();
       allow delete: if false;
     }
@@ -129,10 +164,19 @@ service cloud.firestore {
       allow read: if request.auth != null &&
         (request.auth.uid == resource.data.fromId ||
          request.auth.uid == resource.data.toId);
+      // La solicitud nace pendiente: antes quien la enviaba podía crearla ya
+      // aceptada y quedar como amigo de cualquiera sin su permiso.
       allow create: if request.auth != null &&
-        request.auth.uid == request.resource.data.fromId;
+        request.auth.uid == request.resource.data.fromId &&
+        request.resource.data.toId is string &&
+        request.resource.data.toId != request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.keys().hasOnly(['fromId', 'toId', 'status', 'createdAt', 'updatedAt']);
+      // Quien la recibe solo acepta o rechaza.
       allow update: if request.auth != null &&
-        request.auth.uid == resource.data.toId;
+        request.auth.uid == resource.data.toId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        request.resource.data.status in ['accepted', 'rejected'];
       allow delete: if request.auth != null &&
         (request.auth.uid == resource.data.fromId ||
          request.auth.uid == resource.data.toId);
@@ -160,7 +204,19 @@ service cloud.firestore {
           'external_participant_joined'
         ]
         && request.resource.data.toUserId is string
-        && request.resource.data.data.fromUserId == request.auth.uid;
+        && request.resource.data.toUserId != request.auth.uid
+        && request.resource.data.keys().hasOnly(['toUserId', 'type', 'data', 'read', 'createdAt'])
+        && request.resource.data.read == false
+        && request.resource.data.data is map
+        && request.resource.data.data.fromUserId == request.auth.uid
+        // Texto acotado: la descripción y los nombres se muestran tal cual al
+        // destinatario (y, con los avisos push, en su pantalla de bloqueo).
+        && request.resource.data.data.get('description', '') is string
+        && request.resource.data.data.get('description', '').size() <= 500
+        && request.resource.data.data.get('fromDisplayName', '') is string
+        && request.resource.data.data.get('fromDisplayName', '').size() <= 80
+        && request.resource.data.data.get('fromUserName', '') is string
+        && request.resource.data.data.get('fromUserName', '').size() <= 80;
     }
 
     match /sharedTransactions/{sharedId} {
@@ -178,21 +234,17 @@ service cloud.firestore {
       allow delete: if request.auth != null
         && request.auth.uid == resource.data.ownerUid;
 
-      // Actualizar: participante, pero [M-2] el ownerUid es inmutable
-      // (solo el propio owner puede reasignarlo) para evitar secuestro del grupo.
+      // Solo el dueño lo actualiza y nunca reasigna el dueño. Ningún participante
+      // escribe aquí desde la app; antes uno podía cambiar montos o descripción.
+      // Sumar a un invitado externo lo hace `claimExternalLinks` en el servidor.
       allow update: if request.auth != null
-        && request.auth.uid in resource.data.participantUids
-        && (request.resource.data.ownerUid == resource.data.ownerUid
-            || request.auth.uid == resource.data.ownerUid)
-        // Solo el dueño toca la composición del grupo: un participante podía
-        // añadir a un tercero (dándole lectura) o expulsar a los demás.
-        && (request.auth.uid == resource.data.ownerUid
-            || (request.resource.data.participantUids == resource.data.participantUids
-                && request.resource.data.mirrorRefs == resource.data.mirrorRefs));
+        && request.auth.uid == resource.data.ownerUid
+        && request.resource.data.ownerUid == resource.data.ownerUid;
     }
 
     match /goals/{goalId} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow read, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow update: if request.auth != null && request.auth.uid == resource.data.userId && ownerUnchanged('userId');
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
     }
 
@@ -204,19 +256,11 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
-    // pendingExternalLinks: ownership por email del token, campos permitidos restringidos.
-    // [A-2] create/update exigen que el email del doc sea el del token del llamante,
-    // para impedir inyección de links en la cuenta pendiente de otra persona.
+    // pendingExternalLinks: solo el servidor (`registerExternalInvites` y
+    // `claimExternalLinks`). Desde el cliente el dueño del gasto no podía escribir
+    // el correo de otra persona y el invitado no podía sumarse al gasto.
     match /pendingExternalLinks/{email} {
-      allow read: if request.auth != null && request.auth.token.email == email;
-      allow create: if request.auth != null
-        && request.auth.token.email == email
-        && request.resource.data.keys().hasOnly(['links', 'email', 'createdAt'])
-        && request.resource.data.links is list;
-      allow update: if request.auth != null
-        && request.auth.token.email == email
-        && request.resource.data.email == resource.data.email;
-      allow delete: if false;
+      allow read, write: if false;
     }
 
     // Feature flags, appConfig, security, announcements: lectura pública (sin datos sensibles)
@@ -265,7 +309,8 @@ service cloud.firestore {
     }
 
     match /expenseGroups/{groupId} {
-      allow read, update, delete: if request.auth != null && request.auth.uid == resource.data.createdBy;
+      allow read, delete: if request.auth != null && request.auth.uid == resource.data.createdBy;
+      allow update: if request.auth != null && request.auth.uid == resource.data.createdBy && ownerUnchanged('createdBy');
       allow create: if request.auth != null && request.auth.uid == request.resource.data.createdBy;
 
       match /expenses/{expenseId} {
