@@ -25,6 +25,8 @@ import ConsentModal from '../components/ConsentModal';
 import { createUserProfile, getUserProfile, updateAppVersion } from '../hooks/useUserProfile';
 import Constants from 'expo-constants';
 import { FeatureFlagsProvider, useFlags } from '../context/FeatureFlagsContext';
+import PushBridge from '../components/PushBridge';
+import { initialPushRoute } from '../utils/pushRoute';
 
 function PaletteLoader() {
   const { user } = useAuthStore();
@@ -139,6 +141,10 @@ function AppGuard({ i18nReady, fontsLoaded }: { i18nReady: boolean; fontsLoaded:
   const [needsUpdate, setNeedsUpdate] = useState(false);
   const knownSessionVersion = useRef<number | null>(null);
   const lastNav = useRef<string | null>(null);
+  /** La app se abrió tocando un aviso push (con la app cerrada): al terminar el
+   *  arranque se va a la pantalla del aviso en vez de al inicio. Se usa una sola
+   *  vez; si se cierra sesión, se olvida. */
+  const pushRoute = useRef<string | null>(initialPushRoute());
 
   // Reset lastNav when user identity changes so new-session routing always fires
   useEffect(() => { lastNav.current = null; }, [user?.uid]);
@@ -269,8 +275,9 @@ function AppGuard({ i18nReady, fontsLoaded }: { i18nReady: boolean; fontsLoaded:
         navigate('/(auth)/set-pin');
         return;
       }
-      navigate('/(tabs)/');
+      navigate(pushRoute.current ?? '/(tabs)/');
     } else {
+      pushRoute.current = null;
       if (PUBLIC_ROUTES.has(pathname)) return;
       navigate('/(auth)/login');
     }
@@ -374,6 +381,7 @@ export default function RootLayout() {
           <AppGuard i18nReady={i18nReady} fontsLoaded={!!fontsLoaded} />
           <WebAppShell>
             <PaletteLoader />
+            <PushBridge />
             <View style={{ flex: 1 }}>
               <AppBackground />
               <ThemedStack />
