@@ -9,8 +9,7 @@ const WIDTH_COMPACT = 0.6;
 /**
  * La tab bar se encoge cuando el usuario baja y vuelve a su tamaño al subir:
  * la píldora estrecha, baja de alto y las etiquetas se pliegan hasta
- * desaparecer, dejando solo los iconos. Compartido por la barra free y la
- * premium para que las dos se comporten igual.
+ * desaparecer, dejando solo los iconos.
  *
  * El ancho se anima en px a partir del espacio disponible (`availableWidth`,
  * que mide el wrapper): `width` en porcentaje no se puede interpolar, y hacerlo

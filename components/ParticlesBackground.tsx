@@ -27,7 +27,7 @@ interface Props {
 }
 
 /**
- * Luciérnagas premium: ascienden con deriva senoidal, parpadean (twinkle) y
+ * Luciérnagas: ascienden con deriva senoidal, parpadean (twinkle) y
  * llevan un halo suave. El color se toma de la paleta activa (tema de
  * partículas por paleta), no de un único acento.
  */

@@ -16,7 +16,7 @@ import { Platform } from 'react-native';
  *
  * LÍMITE CONOCIDO: Safari no implementa la Battery Status API, así que en la
  * PWA de iPhone esto no se dispara por batería. Ahí la señal que sí llega es
- * "Reducir movimiento" de Accesibilidad, que `useProMotion` ya respeta. No se
+ * "Reducir movimiento" de Accesibilidad, que `useMotion` ya respeta. No se
  * añade una dependencia nativa solo para esto.
  */
 
