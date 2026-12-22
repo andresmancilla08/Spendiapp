@@ -2310,5 +2310,134 @@
     },
     "disclaimer": "È una simulazione: non crea né modifica alcun movimento, e ciò che regoli qui viene salvato solo per questa schermata.",
     "manualNote": "Stai usando un tasso manuale. «Il mio stipendio» continua con la TRM ufficiale."
+  },
+  "notifSettings": {
+    "loading": "Caricamento",
+    "done": "Fatto",
+    "title": "Avvisi",
+    "subtitle": "Ciò di cui Spendia può avvisarti su {{device}}.",
+    "saveError": "Impossibile salvare la modifica. Riprova.",
+    "enableError": "Impossibile attivare gli avvisi. Riprova.",
+    "enabledToast": "Avvisi attivati",
+    "disabledToast": "Avvisi disattivati su {{device}}",
+    "turnOff": "Disattiva gli avvisi su {{device}}",
+    "turnOffHint": "Ciò che è già in Notifiche dentro l'app non cambia.",
+    "iosVersionNote": "Su iPhone serve iOS 16.4 o successivo. Controlla la versione in Impostazioni › Generali › Info.",
+    "device": {
+      "iphone": "questo iPhone",
+      "generic": "questo dispositivo"
+    },
+    "unavailable": {
+      "title": "Gli avvisi non sono ancora disponibili",
+      "text": "Li stiamo ultimando. Quando saranno pronti, li attivi proprio qui."
+    },
+    "unsupported": {
+      "title": "Questo browser non riceve avvisi",
+      "text": "Apri Spendia in Chrome, Edge, Firefox o Safari aggiornati per ricevere avvisi anche con l'app chiusa."
+    },
+    "install": {
+      "title": "Ricevi avvisi sul tuo iPhone",
+      "text": "Perché Spendia ti avvisi di chiusure delle carte, budget e spese condivise, prima aggiungila alla schermata Home.",
+      "stepsLabel": "Passaggi su iPhone",
+      "step1Title": "In Safari, tocca Condividi",
+      "step1Text": "Scorri, scegli «Aggiungi alla schermata Home» e poi tocca Aggiungi.",
+      "keyShare": "Condividi",
+      "keyAdd": "Aggiungi alla schermata Home",
+      "step2Title": "Apri Spendia dalla sua icona",
+      "step2Text": "Quella sulla schermata Home, non da Safari. Così iPhone la tratta come un'app.",
+      "step3Title": "Tocca «Attiva avvisi» e poi «Consenti»",
+      "step3Text": "Lo trovi in Profilo › Avvisi. Scegli tu quali e a che ora."
+    },
+    "denied": {
+      "title": "Gli avvisi sono bloccati",
+      "textIos": "Hai scelto «Non consentire». iPhone permette di cambiarlo solo dalle sue Impostazioni.",
+      "textWeb": "Hai scelto «Blocca». Il browser permette di cambiarlo solo dalle impostazioni del sito.",
+      "ios1Title": "Apri Impostazioni sul tuo iPhone",
+      "ios1Text": "L'app grigia con l'ingranaggio.",
+      "ios2Title": "Tocca Notifiche › Spendia",
+      "ios2Text": "È nell'elenco delle app.",
+      "ios3Title": "Attiva «Consenti notifiche»",
+      "ios3Text": "Torna su Spendia e scegli quali avvisi vuoi.",
+      "web1Title": "Tocca l'icona accanto all'indirizzo",
+      "web1Text": "Il lucchetto o le impostazioni, a sinistra di spendia.co.",
+      "web2Title": "Imposta Notifiche su «Consenti»",
+      "web2Text": "Ricarica Spendia e torna a Profilo › Avvisi."
+    },
+    "ready": {
+      "title": "Attiva gli avvisi",
+      "text": "Spendia ti avvisa prima che qualcosa ti sfugga. Scegli tu quali e a che ora; li disattivi quando vuoi.",
+      "examples": "Esempi di avvisi",
+      "ex1Title": "Domani chiude la tua carta",
+      "ex1Text": "Il giorno prima della chiusura e il giorno stesso",
+      "ex2Title": "Hai usato l'80% di Cibo",
+      "ex2Text": "Prima di superare il budget",
+      "ex3Title": "Un amico ha condiviso una spesa",
+      "ex3Text": "Richieste e spese condivise",
+      "cta": "Attiva avvisi",
+      "later": "Non ora"
+    },
+    "status": {
+      "on": "Avvisi attivati",
+      "onSub": "Su {{device}}"
+    },
+    "test": {
+      "button": "Prova",
+      "hint": "Mostra un avviso di esempio su questo dispositivo",
+      "title": "Ecco come appaiono gli avvisi di Spendia",
+      "body": "Ti avviseremo di chiusure, budget e spese condivise.",
+      "error": "Impossibile mostrare l'avviso di prova."
+    },
+    "groups": {
+      "what": "Di cosa ti avvisiamo",
+      "when": "Quando"
+    },
+    "types": {
+      "cards": {
+        "label": "Carte di credito",
+        "desc": "Il giorno prima della chiusura e il giorno stesso"
+      },
+      "fixed": {
+        "label": "Spese fisse da pagare",
+        "desc": "Il giorno in cui scade ciascuna"
+      },
+      "budget": {
+        "label": "Budget",
+        "desc": "Quando arrivi all'80% e quando lo superi"
+      },
+      "friends": {
+        "label": "Amici e condivise",
+        "desc": "Richieste, spese condivise ed entrate che ti inviano"
+      },
+      "goals": {
+        "label": "Obiettivi",
+        "desc": "Promemoria mensile per versare"
+      },
+      "weekly": {
+        "label": "Riepilogo settimanale",
+        "desc": "La domenica: quanto hai speso e in cosa"
+      }
+    },
+    "hour": {
+      "label": "Orario dei promemoria",
+      "desc": "Carte, spese fisse e obiettivi",
+      "sheetDesc": "I promemoria di carte, spese fisse e obiettivi arrivano a quest'ora."
+    },
+    "quiet": {
+      "label": "Non disturbare",
+      "descOn": "Dalle {{from}} alle {{to}} li teniamo per dopo",
+      "descOff": "Gli avvisi arrivano a qualsiasi ora",
+      "range": "Orario di Non disturbare",
+      "sheetDesc": "In questo orario non ti arriva nulla; quando finisce ti diciamo cosa è successo.",
+      "from": "Dalle",
+      "to": "Alle"
+    },
+    "short": {
+      "enabled": "Attivati",
+      "ready": "Non attivati",
+      "denied": "Bloccati in Impostazioni",
+      "install": "Aggiungi Spendia alla Home",
+      "unsupported": "Non disponibili in questo browser",
+      "unavailable": "In arrivo"
+    }
   }
 }

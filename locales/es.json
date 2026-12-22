@@ -2310,5 +2310,134 @@
     },
     "disclaimer": "Es una simulación: no crea ni cambia ningún movimiento, y lo que ajustes aquí se guarda solo para esta pantalla.",
     "manualNote": "Estás usando una tasa manual. «Mi salario» sigue con la TRM oficial."
+  },
+  "notifSettings": {
+    "loading": "Cargando",
+    "done": "Listo",
+    "title": "Avisos",
+    "subtitle": "Lo que Spendia te puede avisar en {{device}}.",
+    "saveError": "No se pudo guardar el cambio. Intenta de nuevo.",
+    "enableError": "No se pudieron activar los avisos. Intenta de nuevo.",
+    "enabledToast": "Avisos activados",
+    "disabledToast": "Avisos apagados en {{device}}",
+    "turnOff": "Apagar avisos en {{device}}",
+    "turnOffHint": "Lo que ya está en Notificaciones dentro de la app no cambia.",
+    "iosVersionNote": "En iPhone necesita iOS 16.4 o posterior. Ves tu versión en Ajustes › General › Información.",
+    "device": {
+      "iphone": "este iPhone",
+      "generic": "este dispositivo"
+    },
+    "unavailable": {
+      "title": "Los avisos aún no están disponibles",
+      "text": "Estamos terminando de prepararlos. Cuando estén listos, los activas aquí mismo."
+    },
+    "unsupported": {
+      "title": "Este navegador no recibe avisos",
+      "text": "Abre Spendia en Chrome, Edge, Firefox o Safari actualizados para recibir avisos aunque la app esté cerrada."
+    },
+    "install": {
+      "title": "Recibe avisos en tu iPhone",
+      "text": "Para que Spendia te avise de cortes de tarjeta, presupuestos y gastos compartidos, primero agrégala a tu pantalla de inicio.",
+      "stepsLabel": "Pasos en iPhone",
+      "step1Title": "En Safari, toca Compartir",
+      "step1Text": "Baja, elige «Agregar a pantalla de inicio» y luego toca Agregar.",
+      "keyShare": "Compartir",
+      "keyAdd": "Agregar a pantalla de inicio",
+      "step2Title": "Abre Spendia desde el ícono",
+      "step2Text": "El que quedó en tu pantalla de inicio, no desde Safari. Así iPhone la trata como app.",
+      "step3Title": "Toca «Activar avisos» y luego «Permitir»",
+      "step3Text": "Lo encuentras en Perfil › Avisos. Tú eliges cuáles quieres y a qué hora."
+    },
+    "denied": {
+      "title": "Los avisos están bloqueados",
+      "textIos": "Elegiste «No permitir». iPhone solo deja cambiarlo desde sus Ajustes.",
+      "textWeb": "Elegiste «Bloquear». El navegador solo deja cambiarlo desde la configuración del sitio.",
+      "ios1Title": "Abre Ajustes en tu iPhone",
+      "ios1Text": "La app gris del engranaje.",
+      "ios2Title": "Toca Notificaciones › Spendia",
+      "ios2Text": "Aparece en la lista de apps.",
+      "ios3Title": "Activa «Permitir notificaciones»",
+      "ios3Text": "Vuelve a Spendia y elige qué avisos quieres.",
+      "web1Title": "Toca el ícono junto a la dirección",
+      "web1Text": "El candado o el de ajustes, a la izquierda de spendia.co.",
+      "web2Title": "Cambia Notificaciones a «Permitir»",
+      "web2Text": "Recarga Spendia y vuelve a Perfil › Avisos."
+    },
+    "ready": {
+      "title": "Activa los avisos",
+      "text": "Spendia te avisa antes de que algo se te pase. Tú eliges cuáles y a qué hora; los apagas cuando quieras.",
+      "examples": "Ejemplos de avisos",
+      "ex1Title": "Mañana es el corte de tu tarjeta",
+      "ex1Text": "El día antes del corte y el día del corte",
+      "ex2Title": "Llevas el 80 % en Comida",
+      "ex2Text": "Antes de pasarte del presupuesto",
+      "ex3Title": "Un amigo compartió un gasto",
+      "ex3Text": "Solicitudes y gastos compartidos",
+      "cta": "Activar avisos",
+      "later": "Ahora no"
+    },
+    "status": {
+      "on": "Avisos activados",
+      "onSub": "En {{device}}"
+    },
+    "test": {
+      "button": "Probar",
+      "hint": "Muestra un aviso de ejemplo en este dispositivo",
+      "title": "Así se ven los avisos de Spendia",
+      "body": "Te avisaremos de cortes, presupuestos y gastos compartidos.",
+      "error": "No se pudo mostrar el aviso de prueba."
+    },
+    "groups": {
+      "what": "Qué te avisamos",
+      "when": "Cuándo"
+    },
+    "types": {
+      "cards": {
+        "label": "Tarjetas de crédito",
+        "desc": "El día antes del corte y el día del corte"
+      },
+      "fixed": {
+        "label": "Gastos fijos por pagar",
+        "desc": "El día que vence cada uno"
+      },
+      "budget": {
+        "label": "Presupuestos",
+        "desc": "Al llegar al 80 % y al pasarte"
+      },
+      "friends": {
+        "label": "Amigos y compartidos",
+        "desc": "Solicitudes, gastos compartidos e ingresos que te envían"
+      },
+      "goals": {
+        "label": "Metas",
+        "desc": "Recordatorio mensual para abonar"
+      },
+      "weekly": {
+        "label": "Resumen semanal",
+        "desc": "Los domingos: cuánto gastaste y en qué"
+      }
+    },
+    "hour": {
+      "label": "Hora de los recordatorios",
+      "desc": "Tarjetas, gastos fijos y metas",
+      "sheetDesc": "Los recordatorios de tarjetas, gastos fijos y metas llegan a esta hora."
+    },
+    "quiet": {
+      "label": "No molestar",
+      "descOn": "De {{from}} a {{to}} los guardamos para después",
+      "descOff": "Los avisos llegan a cualquier hora",
+      "range": "Horario de No molestar",
+      "sheetDesc": "En este horario no te llega nada; lo que pase te lo avisamos al terminar.",
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "short": {
+      "enabled": "Activados",
+      "ready": "Sin activar",
+      "denied": "Bloqueados en Ajustes",
+      "install": "Agrega Spendia a tu inicio",
+      "unsupported": "No disponibles en este navegador",
+      "unavailable": "Muy pronto"
+    }
   }
 }

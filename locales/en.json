@@ -2310,5 +2310,134 @@
     },
     "disclaimer": "This is a simulation: it doesn't create or change any transaction, and what you adjust here is saved only for this screen.",
     "manualNote": "You're using a manual rate. «My salary» keeps the official TRM."
+  },
+  "notifSettings": {
+    "loading": "Loading",
+    "done": "Done",
+    "title": "Alerts",
+    "subtitle": "What Spendia can alert you about on {{device}}.",
+    "saveError": "Couldn't save the change. Please try again.",
+    "enableError": "Couldn't turn on alerts. Please try again.",
+    "enabledToast": "Alerts turned on",
+    "disabledToast": "Alerts turned off on {{device}}",
+    "turnOff": "Turn off alerts on {{device}}",
+    "turnOffHint": "What's already in Notifications inside the app stays the same.",
+    "iosVersionNote": "On iPhone it needs iOS 16.4 or later. Check your version in Settings › General › About.",
+    "device": {
+      "iphone": "this iPhone",
+      "generic": "this device"
+    },
+    "unavailable": {
+      "title": "Alerts aren't available yet",
+      "text": "We're finishing them up. Once they're ready, you'll turn them on right here."
+    },
+    "unsupported": {
+      "title": "This browser can't receive alerts",
+      "text": "Open Spendia in an up-to-date Chrome, Edge, Firefox or Safari to get alerts even when the app is closed."
+    },
+    "install": {
+      "title": "Get alerts on your iPhone",
+      "text": "For Spendia to alert you about card cutoffs, budgets and shared expenses, first add it to your Home Screen.",
+      "stepsLabel": "Steps on iPhone",
+      "step1Title": "In Safari, tap Share",
+      "step1Text": "Scroll down, choose “Add to Home Screen”, then tap Add.",
+      "keyShare": "Share",
+      "keyAdd": "Add to Home Screen",
+      "step2Title": "Open Spendia from its icon",
+      "step2Text": "The one on your Home Screen, not from Safari. That way iPhone treats it as an app.",
+      "step3Title": "Tap “Turn on alerts”, then “Allow”",
+      "step3Text": "You'll find it in Profile › Alerts. You choose which ones and at what time."
+    },
+    "denied": {
+      "title": "Alerts are blocked",
+      "textIos": "You chose “Don't Allow”. iPhone only lets you change it in its Settings.",
+      "textWeb": "You chose “Block”. The browser only lets you change it in the site settings.",
+      "ios1Title": "Open Settings on your iPhone",
+      "ios1Text": "The grey gear app.",
+      "ios2Title": "Tap Notifications › Spendia",
+      "ios2Text": "It's in the list of apps.",
+      "ios3Title": "Turn on “Allow Notifications”",
+      "ios3Text": "Come back to Spendia and choose which alerts you want.",
+      "web1Title": "Tap the icon next to the address",
+      "web1Text": "The lock or settings icon, to the left of spendia.co.",
+      "web2Title": "Set Notifications to “Allow”",
+      "web2Text": "Reload Spendia and go back to Profile › Alerts."
+    },
+    "ready": {
+      "title": "Turn on alerts",
+      "text": "Spendia lets you know before something slips by. You choose which ones and when; turn them off anytime.",
+      "examples": "Alert examples",
+      "ex1Title": "Your card's cutoff is tomorrow",
+      "ex1Text": "The day before the cutoff and on the cutoff day",
+      "ex2Title": "You've used 80% of Food",
+      "ex2Text": "Before you go over budget",
+      "ex3Title": "A friend shared an expense",
+      "ex3Text": "Requests and shared expenses",
+      "cta": "Turn on alerts",
+      "later": "Not now"
+    },
+    "status": {
+      "on": "Alerts are on",
+      "onSub": "On {{device}}"
+    },
+    "test": {
+      "button": "Try it",
+      "hint": "Shows a sample alert on this device",
+      "title": "This is how Spendia alerts look",
+      "body": "We'll let you know about cutoffs, budgets and shared expenses.",
+      "error": "Couldn't show the test alert."
+    },
+    "groups": {
+      "what": "What we alert you about",
+      "when": "When"
+    },
+    "types": {
+      "cards": {
+        "label": "Credit cards",
+        "desc": "The day before the cutoff and on the cutoff day"
+      },
+      "fixed": {
+        "label": "Fixed expenses due",
+        "desc": "On the day each one is due"
+      },
+      "budget": {
+        "label": "Budgets",
+        "desc": "When you reach 80% and when you go over"
+      },
+      "friends": {
+        "label": "Friends and shared",
+        "desc": "Requests, shared expenses and income sent to you"
+      },
+      "goals": {
+        "label": "Goals",
+        "desc": "Monthly reminder to contribute"
+      },
+      "weekly": {
+        "label": "Weekly summary",
+        "desc": "On Sundays: how much you spent and on what"
+      }
+    },
+    "hour": {
+      "label": "Reminder time",
+      "desc": "Cards, fixed expenses and goals",
+      "sheetDesc": "Card, fixed expense and goal reminders arrive at this time."
+    },
+    "quiet": {
+      "label": "Do Not Disturb",
+      "descOn": "From {{from}} to {{to}} we hold them for later",
+      "descOff": "Alerts arrive at any time",
+      "range": "Do Not Disturb hours",
+      "sheetDesc": "Nothing reaches you during these hours; we'll tell you what happened when they end.",
+      "from": "From",
+      "to": "Until"
+    },
+    "short": {
+      "enabled": "On",
+      "ready": "Not turned on",
+      "denied": "Blocked in Settings",
+      "install": "Add Spendia to your Home Screen",
+      "unsupported": "Not available in this browser",
+      "unavailable": "Coming soon"
+    }
   }
 }
