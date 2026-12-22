@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme, BACKGROUND_BLUR_PX, type BackgroundStyle } from '../context/ThemeContext';
-import { useAuthStore } from '../store/authStore';
 import AuroraBackground, { AuroraIntensity } from './AuroraBackground';
 import ParticlesBackground from './ParticlesBackground';
 import BokehBackground from './BokehBackground';
@@ -137,10 +136,8 @@ export function BackgroundEffect({ styleKey, intensity, speed = 1 }: {
  */
 export default function AppBackground() {
   const { isDark, activePalette, backgroundStyle, backgroundIntensity, backgroundBlur } = useTheme();
-  const { isPremium } = useAuthStore();
-
-  // Gate premium: usuarios free siempre ven Aurora (el efecto de la marca).
-  const effectiveStyle: BackgroundStyle = isPremium ? backgroundStyle : 'aurora';
+  // El fondo elegido en Personalización se usa siempre, en todas las cuentas.
+  const effectiveStyle: BackgroundStyle = backgroundStyle;
   const gradientColors = isDark ? activePalette.gradientDark : activePalette.gradientLight;
   const blurStyle = backgroundBlurStyle(BACKGROUND_BLUR_PX[backgroundBlur]);
 

@@ -164,7 +164,7 @@ export async function updateSalarySim(
   await updateDoc(doc(db, 'users', uid), { salarySim: scenario });
 }
 
-/** Sincroniza las preferencias de personalización premium con la cuenta. */
+/** Sincroniza las preferencias de personalización con la cuenta. */
 export async function updateUserPersonalization(
   uid: string,
   prefs: NonNullable<UserProfile['personalization']>,

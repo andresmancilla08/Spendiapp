@@ -4,7 +4,7 @@ import type { SalarySimScenario } from '../utils/salarySim';
 
 /** Perfil público mínimo — único dato de un usuario legible por otros.
  *  Se espeja en la colección `publicProfiles` (ver useUserProfile). No contiene
- *  PII sensible (fullName, premium, personalización) que sí vive en `users`. */
+ *  PII sensible (fullName, personalización) que sí vive en `users`. */
 export interface PublicProfile {
   uid: string;
   userName: string;
@@ -25,7 +25,7 @@ export interface UserProfile {
   pinV2?: boolean;
   pinSetAt?: Timestamp;
   colorPalette?: string;
-  /** Preferencias de personalización premium — espejo de ThemeContext; viaja
+  /** Preferencias de personalización — espejo de ThemeContext; viaja
    * con la cuenta para sobrevivir reinstalaciones y cambios de dispositivo. */
   /** Paletas creadas por el usuario. Se guardan sus TRES parámetros, no los
    *  sesenta colores: ocupa nada y una mejora del generador las alcanza. */
@@ -60,10 +60,6 @@ export interface UserProfile {
   fxIncomes?: FxIncome[];
   /** Último escenario del Simulador de sueldo. Tampoco es un movimiento. */
   salarySim?: SalarySimScenario;
-  isPremium?: boolean;
-  premiumSince?: Timestamp;
-  premiumExpiry?: Timestamp;
-  premiumWelcomeSeen?: boolean;
 }
 
 export type FriendshipStatus = 'pending' | 'accepted' | 'rejected';

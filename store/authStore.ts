@@ -6,12 +6,10 @@ interface AuthState {
   isLoading: boolean;
   justRegistered: boolean;
   justLoggedIn: boolean;
-  isPremium: boolean;
   setUser: (user: AuthUser | null) => void;
   setLoading: (loading: boolean) => void;
   setJustRegistered: (value: boolean) => void;
   setJustLoggedIn: (value: boolean) => void;
-  setIsPremium: (value: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -19,10 +17,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   isLoading: true,
   justRegistered: false,
   justLoggedIn: false,
-  isPremium: false,
   setUser: (user) => set({ user }),
   setLoading: (isLoading) => set({ isLoading }),
   setJustRegistered: (justRegistered) => set({ justRegistered }),
   setJustLoggedIn: (justLoggedIn) => set({ justLoggedIn }),
-  setIsPremium: (isPremium) => set({ isPremium }),
 }));

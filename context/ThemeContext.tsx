@@ -5,10 +5,9 @@ import { mergeCustomPalettes } from '../utils/customPalettes';
 import { AppColors } from '../config/colors';
 import { PaletteId, PaletteDefinition, PALETTE_MAP, PALETTES, resolvePaletteId } from '../config/palettes';
 import { derivePalette, type CustomPalette } from '../utils/derivePalette';
-import { useAuthStore } from '../store/authStore';
 import type { AuroraIntensity } from '../components/AuroraBackground';
 
-/** La paleta de marca: el verde/turquesa base. Es lo que ve toda cuenta sin premium. */
+/** La paleta de marca: el verde/turquesa base. Es la que se usa mientras no se elija otra. */
 export const DEFAULT_PALETTE_ID: PaletteId = 'deepWater';
 
 const THEME_KEY = '@spendiapp_theme';
@@ -94,7 +93,7 @@ interface ThemeContextValue {
   mergeRemotePalettes: (remote: CustomPalette[]) => Promise<void>;
   saveCustomPalette: (p: CustomPalette) => Promise<void>;
   removeCustomPalette: (id: string) => Promise<void>;
-  // Efectos visuales premium — personalización más allá del color.
+  // Efectos visuales — personalización más allá del color.
   /** Fondo del modo ACTIVO (derivado de light/dark según el tema actual). */
   backgroundStyle: BackgroundStyle;
   /** Asigna el fondo del modo activo (compat). */
@@ -326,16 +325,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const setBackgroundStyle = (style: BackgroundStyle) =>
     setBackgroundStyleFor(isDark ? 'dark' : 'light', style);
 
-  // GATE PREMIUM DEL TEMA. Sin suscripción activa la app se ve con la paleta de
-  // marca, se haya elegido lo que se haya elegido antes. Vale tanto para quien
-  // nunca pagó como para quien pagó y se le acabó: al caducar, la app vuelve al
-  // verde base sola, sin tocar sus preferencias.
-  //
-  // La elección NO se borra: sigue en AsyncStorage y en Firestore, así que si
-  // vuelve a suscribirse recupera su paleta tal cual la dejó. Aquí solo se
-  // decide con QUÉ se pinta.
-  const isPremium = useAuthStore((state) => state.isPremium);
-  const effectivePaletteId = isPremium ? paletteId : DEFAULT_PALETTE_ID;
+  // La paleta elegida se usa siempre: la personalización está abierta a todas
+  // las cuentas.
+  const effectivePaletteId = paletteId;
 
   // Una paleta propia se RECALCULA en cada arranque a partir de sus tres
   // parámetros. Si la activa se borró desde otro dispositivo, se cae al default
