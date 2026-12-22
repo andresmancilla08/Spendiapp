@@ -80,7 +80,7 @@ function GoalCard({
   t: any;
   onOpen: () => void;
 }) {
-  // Acotado a 100 como en el resumen premium: aportar de más imprimía "142%"
+  // Acotado a 100 como en el resumen de metas: aportar de más imprimía "142%"
   // sobre una barra clavada al tope, y las dos vistas se contradecían.
   const pct = goal.targetAmount > 0
     ? Math.min(100, (goal.savedAmount / goal.targetAmount) * 100)
@@ -150,7 +150,7 @@ function GoalCard({
 export default function GoalsScreen() {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
-  const { user, isPremium } = useAuthStore();
+  const { user } = useAuthStore();
   const { showToast } = useToast();
   const trackColor = isDark ? colors.textPrimary + '1A' : colors.border;
   const transitionRef = useRef<ScreenTransitionRef>(null);
@@ -160,7 +160,7 @@ export default function GoalsScreen() {
   const activeGoals = useMemo(() => goals.filter((g) => g.status === 'active'), [goals]);
   const completedGoals = useMemo(() => goals.filter((g) => g.status === 'completed'), [goals]);
 
-  // Premium: resumen agregado de las metas activas.
+  // Resumen agregado de las metas activas.
   const goalsSummary = useMemo(() => {
     const totalTarget = activeGoals.reduce((s, g) => s + g.targetAmount, 0);
     const totalSaved = activeGoals.reduce((s, g) => s + g.savedAmount, 0);
@@ -360,8 +360,8 @@ export default function GoalsScreen() {
                 </LinearGradient>
               )}
 
-              {/* Premium: resumen agregado de metas activas */}
-              {isPremium && tab === 'active' && activeGoals.length > 0 && (
+              {/* Resumen agregado de metas activas */}
+              {tab === 'active' && activeGoals.length > 0 && (
                 <LinearGradient
                   colors={[`${colors.primary}18`, `${colors.primary}06`]}
                   start={{ x: 0, y: 0 }}

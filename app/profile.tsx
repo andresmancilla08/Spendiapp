@@ -34,7 +34,6 @@ import { isPinComplete } from '../constants/pin';
 import AppDialog, { DialogType } from '../components/AppDialog';
 import ScreenBackground from '../components/ScreenBackground';
 import ScreenTransition, { ScreenTransitionRef } from '../components/ScreenTransition';
-import ProSheen from '../components/ProSheen';
 import { Fonts } from '../config/fonts';
 import { getUserProfile, updateUserDisplayName } from '../hooks/useUserProfile';
 import { useFriends } from '../hooks/useFriends';
@@ -58,17 +57,6 @@ function RowIconChip({ name, color }: { name: AppIconName; color: string }) {
       ]}
     >
       <AppIcon name={name} size={18} color={color} />
-    </View>
-  );
-}
-
-// ── Premium badge chip — dorado ──────────────────────────────────────────────
-function PremiumBadge() {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.premBadge, { backgroundColor: colors.warning + '22', borderColor: colors.warning + '55' }]}>
-      <AppIcon name="star" size={10} color={accentInk(colors, 'warning', colors.warningLight)} />
-      <Text style={[styles.premBadgeText, { color: accentInk(colors, 'warning', colors.warningLight) }]}>Premium</Text>
     </View>
   );
 }
@@ -360,7 +348,7 @@ const DIALOG_CLOSED: DialogState = {
 
 // ── Pantalla principal ──────────────────────────────────────────────────────
 export default function ProfileScreen() {
-  const { user, setUser, isPremium } = useAuthStore();
+  const { user, setUser } = useAuthStore();
   const { incomingRequests } = useFriends(user?.uid ?? '');
   const { colors, themeMode, setThemeMode, isDark, paletteId, customPalettes } = useTheme();
   const { t, i18n } = useTranslation();
@@ -484,23 +472,19 @@ export default function ProfileScreen() {
     }
   };
 
-  // Shadow dinámico para el hero card (no puede ir en StyleSheet por deps isDark/isPremium)
+  // Shadow dinámico para el hero card (no puede ir en StyleSheet por dep isDark)
   const heroCardShadow = Platform.OS === 'web'
     ? ({
-        boxShadow: isPremium
-          ? (isDark
-              ? `0 8px 40px -8px ${colors.warning}35, 0 2px 12px -4px ${colors.primary}20`
-              : `0 6px 28px -6px ${colors.warning}28, 0 2px 10px -4px rgba(0,0,0,0.08)`)
-          : (isDark
-              ? `0 4px 24px -6px ${colors.primary}30`
-              : `0 4px 18px -4px rgba(0,0,0,0.09)`),
+        boxShadow: isDark
+          ? `0 4px 24px -6px ${colors.primary}30`
+          : `0 4px 18px -4px rgba(0,0,0,0.09)`,
       } as any)
     : {
-        shadowColor: isPremium ? colors.warning : colors.primary,
-        shadowOpacity: isPremium ? (isDark ? 0.22 : 0.14) : (isDark ? 0.14 : 0.07),
-        shadowRadius: isPremium ? 24 : 16,
-        shadowOffset: { width: 0, height: isPremium ? 8 : 4 },
-        elevation: isPremium ? 6 : 3,
+        shadowColor: colors.primary,
+        shadowOpacity: isDark ? 0.14 : 0.07,
+        shadowRadius: 16,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 3,
       };
 
   // Shadow para option cards
@@ -513,20 +497,6 @@ export default function ProfileScreen() {
         shadowOffset: { width: 0, height: 3 },
         elevation: 2,
       };
-
-  // Glow en nombre (solo dark, solo premium)
-  const nameGlow = isPremium && isDark
-    ? (Platform.OS === 'web'
-        ? ({ textShadow: `0 0 34px ${colors.warning}60` } as any)
-        : { textShadowColor: colors.warning + '60', textShadowRadius: 22, textShadowOffset: { width: 0, height: 0 } })
-    : undefined;
-
-  // Glow del ring del avatar (solo dark, solo premium)
-  const ringGlow = isPremium && isDark
-    ? (Platform.OS === 'web'
-        ? ({ boxShadow: `0 0 28px ${colors.warning}50` } as any)
-        : { shadowColor: colors.warning, shadowOpacity: 0.4, shadowRadius: 18, shadowOffset: { width: 0, height: 0 } })
-    : undefined;
 
   return (
     <ScreenTransition ref={transitionRef}>
@@ -542,15 +512,13 @@ export default function ProfileScreen() {
           styles.profileCard,
           {
             backgroundColor: colors.surface,
-            borderColor: isPremium ? colors.warning + '30' : colors.primary + '20',
+            borderColor: colors.primary + '20',
           },
           heroCardShadow,
         ]}>
           {/* Gradiente de fondo — corner approach (seguro con overflow:hidden) */}
           <LinearGradient
-            colors={isPremium
-              ? [colors.warning + (isDark ? '28' : '1A'), colors.primary + (isDark ? '18' : '0E'), 'transparent']
-              : [colors.primary + (isDark ? '28' : '1C'), colors.tertiary + (isDark ? '12' : '08'), 'transparent']}
+            colors={[colors.primary + (isDark ? '28' : '1C'), colors.tertiary + (isDark ? '12' : '08'), 'transparent']}
             start={{ x: 1, y: 0 }}
             end={{ x: 0, y: 1 }}
             style={StyleSheet.absoluteFill}
@@ -562,19 +530,16 @@ export default function ProfileScreen() {
             <View style={styles.avatarSection}>
               {/* Halo blob — sin blur, solo tinte circular (evita bug overflow:hidden en web) */}
               <View style={[styles.avatarHalo, {
-                backgroundColor: isPremium
-                  ? colors.warning + (isDark ? '1E' : '10')
-                  : colors.primary + (isDark ? '18' : '0C'),
+                backgroundColor: colors.primary + (isDark ? '18' : '0C'),
               }]} />
 
               {/* Ring del avatar */}
               <View style={[
                 styles.avatarRing,
                 {
-                  borderColor: isPremium ? colors.warning : colors.primary + '55',
+                  borderColor: colors.primary + '55',
                   backgroundColor: colors.surface,
                 },
-                ringGlow,
               ]}>
                 {photoUrl ? (
                   <Image source={{ uri: avatarUrl(photoUrl, 60) }} style={styles.avatar} />
@@ -584,21 +549,13 @@ export default function ProfileScreen() {
                   </View>
                 )}
               </View>
-
-              {/* Estrella premium anclada al avatar */}
-              {isPremium && (
-                <View style={[styles.avatarStar, { backgroundColor: colors.warning, borderColor: colors.surface }]}>
-                  <AppIcon name="star" size={10} color="#FFFFFF" />
-                </View>
-              )}
             </View>
 
             <View style={styles.profileMeta}>
               <Text
                 style={[
                   styles.profileName,
-                  { color: colors.textPrimary, fontFamily: isPremium ? Fonts.extraBold : Fonts.bold },
-                  nameGlow,
+                  { color: colors.textPrimary, fontFamily: Fonts.bold },
                 ]}
                 numberOfLines={1}
                 ellipsizeMode="tail"
@@ -615,7 +572,6 @@ export default function ProfileScreen() {
 
           {/* Chips */}
           <View style={styles.profileChipsRow}>
-            {isPremium && <PremiumBadge />}
             {userName ? (
               <TouchableOpacity
                 style={[styles.userNameChip, { backgroundColor: colors.primaryLight, borderColor: colors.primary + '50' }]}
@@ -637,34 +593,7 @@ export default function ProfileScreen() {
               </Text>
             </View>
           </View>
-
-          {/* Barrido de luz premium (gated también por reduce-motion / sheen off) */}
-          {isPremium && <ProSheen color={colors.warning + '30'} />}
         </View>
-
-        {/* ── Premium Banner — solo usuarios free ────────────────────── */}
-        {!isPremium && (
-          <TouchableOpacity
-            style={[styles.premiumBanner, { backgroundColor: colors.warning + '15', borderColor: colors.warning + '40' }]}
-            onPress={() => router.push('/upgrade' as any)}
-            activeOpacity={0.85}
-          >
-            <View style={[styles.premiumBannerIcon, { backgroundColor: colors.warning + '25' }]}>
-              <AppIcon name="star" size={22} color={colors.warning} />
-            </View>
-            <View style={styles.premiumBannerContent}>
-              <Text style={[styles.premiumBannerTitle, { color: colors.textPrimary }]}>
-                {t('premium.bannerTitle')}
-              </Text>
-              <Text style={[styles.premiumBannerSub, { color: colors.textSecondary }]}>
-                {t('premium.bannerSubtitle')}
-              </Text>
-            </View>
-            <View style={[styles.premiumBannerChevron, { backgroundColor: colors.warning }]}>
-              <AppIcon name="chevron-forward" size={16} color="#fff" />
-            </View>
-          </TouchableOpacity>
-        )}
 
         {/* ── SOCIAL ─────────────────────────────────────────────────── */}
         {flags.friendsEnabled && (
@@ -711,22 +640,18 @@ export default function ProfileScreen() {
         {/* ── PREFERENCIAS ───────────────────────────────────────────── */}
         <GroupHeader label={t('profile.sections.preferences')} />
         <View style={[styles.optionCard, { backgroundColor: colors.surface, borderColor: colors.primary + '24' }, cardShadow]}>
-          {isPremium && (
-            <OptionItem
-              icon={isDark ? 'moon-outline' : 'sunny-outline'}
-              label={t('profile.theme.label')}
-              value={themeLabels[themeMode]}
-              onPress={cycleTheme}
-            />
-          )}
-          {isPremium && (
-            <OptionItem
-              icon="color-palette-outline"
-              label={t('profile.palette.label')}
-              value={paletteLabel}
-              onPress={() => router.push('/personalization')}
-            />
-          )}
+          <OptionItem
+            icon={isDark ? 'moon-outline' : 'sunny-outline'}
+            label={t('profile.theme.label')}
+            value={themeLabels[themeMode]}
+            onPress={cycleTheme}
+          />
+          <OptionItem
+            icon="color-palette-outline"
+            label={t('profile.palette.label')}
+            value={paletteLabel}
+            onPress={() => router.push('/personalization')}
+          />
           <OptionItem
             icon="language-outline"
             label={t('profile.language.label')}
@@ -846,18 +771,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  // ── Premium badge ─────────────────────────────────────────────────────────
-  premBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  premBadgeText: { fontSize: 11, fontFamily: Fonts.bold },
-
   // ── Group header ──────────────────────────────────────────────────────────
   grp: {
     flexDirection: 'row',
@@ -909,17 +822,6 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarStar: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -991,34 +893,6 @@ const styles = StyleSheet.create({
   },
   optionBadgeText: { color: '#fff', fontSize: 11, fontFamily: Fonts.bold },
   optionDivider: { height: StyleSheet.hairlineWidth, marginLeft: 68 },
-
-  // ── Premium upgrade banner (free) ─────────────────────────────────────────
-  premiumBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    marginBottom: 20,
-  },
-  premiumBannerIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  premiumBannerContent: { flex: 1, gap: 3 },
-  premiumBannerTitle: { fontSize: 15, fontFamily: Fonts.bold },
-  premiumBannerSub: { fontSize: 12, fontFamily: Fonts.regular, lineHeight: 17 },
-  premiumBannerChevron: {
-    width: 30,
-    height: 30,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 
   // ── Cerrar sesión ─────────────────────────────────────────────────────────
   signOutButton: {

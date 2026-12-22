@@ -18,11 +18,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { router } from 'expo-router';
 
 import AppIcon from '../components/AppIcon';
 import AppHeader from '../components/AppHeader';
-import AppButton from '../components/AppButton';
 import PageTitle from '../components/PageTitle';
 import ScreenBackground from '../components/ScreenBackground';
 import ScreenTransition, { ScreenTransitionRef } from '../components/ScreenTransition';
@@ -34,7 +32,6 @@ import FxLayer, { type FxFrame } from '../components/fx/FxLayer';
 import { Fonts } from '../config/fonts';
 import { useTheme } from '../context/ThemeContext';
 import { useAuthStore } from '../store/authStore';
-import { usePremium } from '../hooks/usePremium';
 import { useFxRates } from '../hooks/useFxRates';
 import { useFxIncome } from '../hooks/useFxIncome';
 import { useTransactions } from '../hooks/useTransactions';
@@ -119,7 +116,6 @@ export default function SalarySimulatorScreen() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const uid = useAuthStore((s) => s.user?.uid ?? '');
-  const { isPremium, loading: premiumLoading } = usePremium();
 
   const now = new Date();
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
@@ -307,7 +303,7 @@ export default function SalarySimulatorScreen() {
   const errorBg = mixHex(colors.surface, colors.error, 0x1c / 255);
   const errorInk = readableTint(colors.error, errorBg, 4.5);
 
-  const loading = premiumLoading || simLoading || (cur !== 'COP' && ratesLoading && !isManual);
+  const loading = simLoading || (cur !== 'COP' && ratesLoading && !isManual);
   const card = [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }];
   const cardTitle = [styles.cardTitle, { color: colors.textTertiary }];
   const input = [styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder, color: colors.textPrimary }];
@@ -412,15 +408,6 @@ export default function SalarySimulatorScreen() {
                 <Skeleton width="100%" height={52} borderRadius={26} />
                 <Skeleton width="100%" height={220} borderRadius={22} style={styles.gap} />
                 <Skeleton width="100%" height={180} borderRadius={22} style={styles.gap} />
-              </View>
-            ) : !isPremium ? (
-              <View style={[...card, styles.lockCard]}>
-                <View style={[styles.lockIcon, { backgroundColor: colors.primary + '18' }]}>
-                  <AppIcon name="lock-closed-outline" size={22} color={colors.primary} />
-                </View>
-                <Text style={[styles.lockTitle, { color: colors.textPrimary }]}>{t('salarySim.locked.title')}</Text>
-                <Text style={[styles.lockBody, { color: colors.textSecondary }]}>{t('salarySim.locked.body')}</Text>
-                <AppButton label={t('salarySim.locked.cta')} onPress={() => router.push('/upgrade' as never)} style={styles.lockCta} />
               </View>
             ) : (
               <>
@@ -815,11 +802,6 @@ const styles = StyleSheet.create({
   cardTotal: { fontSize: 15, fontFamily: Fonts.extraBold, letterSpacing: -0.3, marginBottom: 10 },
   dim: { opacity: 0.45 },
 
-  lockCard: { alignItems: 'center', padding: 22 },
-  lockIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  lockTitle: { fontSize: 17, fontFamily: Fonts.extraBold, letterSpacing: -0.3, textAlign: 'center' },
-  lockBody: { fontSize: 13.5, fontFamily: Fonts.regular, textAlign: 'center', lineHeight: 20, marginTop: 8 },
-  lockCta: { marginTop: 18, alignSelf: 'stretch' },
 
   monthNav: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 50, padding: 6 },
   monthBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },

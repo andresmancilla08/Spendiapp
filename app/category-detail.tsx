@@ -16,7 +16,7 @@ import { useCategories } from '../hooks/useCategories';
 import { useTransactions } from '../hooks/useTransactions';
 import { categoryLabel } from '../constants/categories';
 import { categoryColor } from '../constants/categoryColors';
-import CategoryBars, { CategorySegment } from '../components/premium/CategoryBars';
+import CategoryBars, { CategorySegment } from '../components/insights/CategoryBars';
 import { Fonts } from '../config/fonts';
 import { effectiveAmount } from '../utils/sharedCalc';
 import { formatMoney } from '../utils/formatMoney';

@@ -2,7 +2,6 @@ import { useRef, useState, useEffect, useMemo, useId, type ReactNode } from 'rea
 import { scrollFadeMask } from '../components/ScrollFadeEdges';
 import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity, Animated, Easing, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +22,7 @@ import { useTheme, BACKGROUND_STYLE_VALUES, BACKGROUND_BLUR_VALUES, BACKGROUND_B
   type PaletteId,
 } from '../context/ThemeContext';
 import { useAuthStore } from '../store/authStore';
-import { useProMotion } from '../hooks/useProMotion';
+import { useMotion } from '../hooks/useMotion';
 import { updateUserColorPalette, updateUserPersonalization } from '../hooks/useUserProfile';
 import { Sparkline, resolveChartAccent, resolveChartAccent2 } from '../components/BalanceCard';
 import HomeMiniPreview from '../components/HomeMiniPreview';
@@ -244,10 +243,6 @@ function BackgroundCardBody({ styleKey, intensity, blurPx, target, width }: {
     </>
   );
 }
-
-// ── Vista previa en vivo del brillo (barrido de luz) — réplica fiel de la
-// tarjeta real que lo recibe hoy en Home: "Gastos por categoría" (el balance
-// premium ya no tiene caja, así que ya no es el ejemplo correcto). ──
 
 const INTENSITY_OPTIONS: AuroraIntensity[] = ['subtle', 'default', 'intense'];
 const CHART_SPEED_OPTIONS: ChartSpeed[] = ['slow', 'normal', 'fast'];
@@ -508,13 +503,7 @@ function AccentSwatch({ label, selected, lineColor, lineColor2, fillColor, fillC
 
 export default function PersonalizationScreen() {
   const { t } = useTranslation();
-  const { user, isPremium } = useAuthStore();
-
-  // La entrada visible ya está gateada en el perfil, pero la ruta es alcanzable
-  // por URL directa (PWA): un free vería opciones que nunca se aplican.
-  useEffect(() => {
-    if (!isPremium) router.replace('/upgrade' as Parameters<typeof router.replace>[0]);
-  }, [isPremium]);
+  const { user } = useAuthStore();
   const {
     colors, isDark, paletteId, setPaletteId,
     backgroundStyleLight, backgroundStyleDark, setBackgroundStyleFor,
@@ -551,7 +540,7 @@ export default function PersonalizationScreen() {
   // Las vistas previas respetan reduce-motion igual que el gráfico real del Home:
   // antes animaban siempre, así que con "Reducir movimiento" activo el usuario
   // elegía una animación que en su Home nunca se movía.
-  const { animate: motionEnabled, reduceMotion } = useProMotion();
+  const { animate: motionEnabled, reduceMotion } = useMotion();
 
 
   // "Dinámico" no es una mezcla — es un color ÚNICO que cambia según la tendencia

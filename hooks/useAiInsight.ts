@@ -37,7 +37,7 @@ function hashInput(a: InsightInput): string {
 }
 
 interface Params {
-  enabled: boolean; // isPremium && isCurrentMonth && online
+  enabled: boolean; // isCurrentMonth && online
   uid?: string;
   year: number;
   month: number;

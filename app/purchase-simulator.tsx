@@ -45,7 +45,7 @@ const toInt = (raw: string) => (raw ? parseInt(raw, 10) : 0);
 export default function PurchaseSimulatorScreen() {
   const { t, i18n } = useTranslation();
   const { colors, isDark } = useTheme();
-  const { user, isPremium } = useAuthStore();
+  const { user } = useAuthStore();
   const { showToast } = useToast();
   const uid = user?.uid ?? '';
   const transitionRef = useRef<ScreenTransitionRef>(null);
@@ -134,7 +134,7 @@ export default function PurchaseSimulatorScreen() {
     return compareTerms({ price, downPayment, tea: teaValue, monthlyFee, startDate }, COMPARE_TERMS);
   }, [price, downPayment, teaValue, monthlyFee, startDate, rateValid]);
 
-  const impactOn = isPremium && tab === 'impact' && !!result;
+  const impactOn = tab === 'impact' && !!result;
   const impact = usePurchaseImpact(uid, impactOn);
   const peak = useMemo(() => {
     if (!result) return { load: 0, committed: 0 };
@@ -734,32 +734,15 @@ export default function PurchaseSimulatorScreen() {
                     />
                   )}
                   {tab === 'impact' && (
-                    isPremium ? (
-                      <HeadroomGauge
-                        peakLoad={peak.load}
-                        committed={peak.committed}
-                        monthlyPayment={result.monthlyPayment}
-                        typicalIncome={impact.typicalIncome}
-                        fixedExpenses={impact.fixedExpenses}
-                        hasIncomeData={impact.hasIncomeData}
-                        loading={impact.loading}
-                      />
-                    ) : (
-                      <View style={styles.locked}>
-                        <AppIcon name="lock-closed-outline" size={24} color={colors.primary} />
-                        <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>{t('simulator.impactLockedTitle')}</Text>
-                        <Text style={[styles.emptyBody, { color: colors.textSecondary }]}>{t('simulator.impactLockedBody')}</Text>
-                        <TouchableOpacity
-                          onPress={() => transitionRef.current?.animateOut(() => goBack('/upgrade'))}
-                          activeOpacity={0.85}
-                          accessibilityRole="button"
-                          style={[styles.unlock, { backgroundColor: colors.primary }]}
-                        >
-                          <AppIcon name="star" size={14} color={colors.onPrimary} />
-                          <Text style={[styles.unlockText, { color: colors.onPrimary }]}>{t('simulator.impactUnlock')}</Text>
-                        </TouchableOpacity>
-                      </View>
-                    )
+                    <HeadroomGauge
+                      peakLoad={peak.load}
+                      committed={peak.committed}
+                      monthlyPayment={result.monthlyPayment}
+                      typicalIncome={impact.typicalIncome}
+                      fixedExpenses={impact.fixedExpenses}
+                      hasIncomeData={impact.hasIncomeData}
+                      loading={impact.loading}
+                    />
                   )}
                 </View>
               </>
@@ -868,8 +851,5 @@ const styles = StyleSheet.create({
   band: { marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, gap: 3 },
   bandTitle: { fontSize: 12.5, fontFamily: Fonts.bold },
   bandBody: { fontSize: 11.5, fontFamily: Fonts.regular, lineHeight: 16 },
-  locked: { alignItems: 'center', paddingVertical: 10, gap: 4 },
-  unlock: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 42, paddingHorizontal: 20, borderRadius: 50, marginTop: 14 },
-  unlockText: { fontSize: 13.5, fontFamily: Fonts.bold },
   notSaved: { fontSize: 11, fontFamily: Fonts.regular, textAlign: 'center', marginTop: 4, lineHeight: 16 },
 });

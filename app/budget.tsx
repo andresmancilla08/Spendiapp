@@ -122,7 +122,7 @@ export default function BudgetScreen() {
     DEFAULT_CATEGORIES.some((c) => c.id === id) ? categoryLabel(id, [], t) : fallback;
   const { colors, isDark } = useTheme();
   const { flags } = useFlags();
-  const { user, isPremium } = useAuthStore();
+  const { user } = useAuthStore();
   const trackColor = isDark ? colors.textPrimary + '1A' : colors.border;
   const chipGlow = (tint: string) => (Platform.OS === 'web'
     ? ({ boxShadow: `0 0 16px ${tint}44` } as any)
@@ -175,14 +175,14 @@ export default function BudgetScreen() {
   const MONTH_NAMES = (t('history.months', { returnObjects: true }) as string[]);
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
 
-  // Premium: proyección de fin de mes al ritmo de gasto actual.
+  // Proyección de fin de mes al ritmo de gasto actual.
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const dayOfMonth = isCurrentMonth ? now.getDate() : daysInMonth;
   const projectedPercent = totalLimit > 0 && dayOfMonth > 0
     ? Math.round(((totalSpent / dayOfMonth) * daysInMonth / totalLimit) * 100)
     : 0;
   const projectionColor = progressColor(projectedPercent, colors.success, colors.error, colors.warning);
-  const showProjection = isPremium && isCurrentMonth && totalLimit > 0 && totalSpent > 0;
+  const showProjection = isCurrentMonth && totalLimit > 0 && totalSpent > 0;
 
   const openAdd = (cat: { id: string; name: string; icon: string }) => {
     setSelectedCategory(cat);

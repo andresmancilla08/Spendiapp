@@ -26,7 +26,7 @@ function monthSpan(year: number, month: number, count: number): Array<{ year: nu
  * la lógica de useTransactions: transacciones del mes + copias virtuales de las fijas
  * creadas en meses anteriores (respetando cancelaciones y meses omitidos).
  *
- * Premium-only: pasar enabled=false para no consultar en usuarios free.
+ * Pasar enabled=false para no consultar (p. ej. mientras no haga falta).
  */
 export function useMonthlyTrend(
   userId: string,

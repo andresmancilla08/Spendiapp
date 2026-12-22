@@ -29,8 +29,8 @@ const EMPTY: PurchaseImpact = {
 /**
  * Los tres datos que convierten la calculadora en «¿me cabe esto?».
  *
- * `enabled` es la llave maestra: mientras la pestaña de Impacto no se abra (o el
- * usuario no sea premium) no se consulta nada. Con `userId` vacío, `useRecurring`
+ * `enabled` es la llave maestra: mientras la pestaña de Impacto no se abra no se
+ * consulta nada. Con `userId` vacío, `useRecurring`
  * y `useMonthlyTrend` también se quedan quietos.
  *
  * El ingreso sale de `useMonthlyTrend` a propósito y no de una consulta propia:
