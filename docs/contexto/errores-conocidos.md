@@ -20,7 +20,12 @@
 - **Síntoma:** queda cargando al iniciar sesión con Google en nativo. **Causa:** config Firebase/GCloud (SHA, client IDs). **Solución:** fixes aplicados + pendientes; ver memoria `project_spendia_google_auth`.
 
 ### Datos sensibles
-- **A propósito:** se guardan en secure-store, no en AsyncStorage plano.
+- No hay secure-store (se retiró en 2.53.1). Nada sensible se guarda en el dispositivo: el PIN es la contraseña de Firebase Auth.
+
+### Las funciones de IA responden 401 (desde 2.76.0)
+- **Síntoma:** OCR, categorizar, consejo del mes o icono fallan con 401.
+- **Causa:** `api/_auth.js` exige el ID token de Firebase (`utils/authHeaders.ts` lo añade). Una llamada sin sesión, o un cliente viejo, recibe 401.
+- **Solución:** llamar con `aiHeaders()`; nunca volver a CORS `*` sin sesión.
 
 ### Personalización: 13 previews animados simultáneos (resuelto en v2.57.0)
 - **Síntoma:** la sección "Fondo animado" era el peor caso de consumo de la app.

@@ -1,5 +1,14 @@
 # Decisiones
 
+### Spendia es gratis: sin Premium, sin pagos — Vigente (2026-12-22)
+- **Qué:** todas las funciones para todas las cuentas. Se borraron upgrade, premium-welcome, módulos y efectos Premium, el gate de paletas y los textos de planes (también en términos y privacidad).
+- **Datos:** el campo `isPremium` y los demás de Premium SIGUEN en los documentos de `users`; la app ya no los lee. Borrarlos es una migración aparte, si se decide.
+- **Descartado:** dejar `usePremium` devolviendo `true` (código muerto que confunde).
+
+### Campos de servidor en `users` — Vigente (2026-12-22)
+- `isAdmin`, `isBlocked`, `blockedUntil`, `pinV2` (y los de Premium) solo los escribe el servidor: las reglas los prohíben al crear y al editar, y `guardUserSensitiveFields` revierte cualquier subida sin la marca `_srv`, que el panel y `resetPinWithOtp` ponen y el trigger borra.
+- `pinV2` ya no lo marca el cliente: la cuenta con PIN temporal confirma el correo con el código y el servidor lo marca.
+
 ### La tasa de una tarjeta se APRENDE del uso, y viaja con su fecha — Vigente (2026-08-20)
 - **Qué:** `Card` guarda `tea`, `teaUpdatedAt` y `teaSource` (`'manual' | 'learned'`). `add-transaction` llama a `learnCardTea()` tras registrar una compra a cuotas con interés, así que el dato se mantiene al día sin pedirle nada al usuario. Sin dato, el campo **no existe**: la UI dice que no lo sabe.
 - **Por qué:** la única tasa que tenía la app era el techo legal de usura, que no es la tasa de nadie. Rellenar `tea` con ella haría que la app afirmara «tu banco te cobra 25,52 %» sobre una cifra que no tiene relación con su banco.
@@ -86,8 +95,8 @@
 - **Por qué:** poblarlo solo en el login de cada usuario dejaba a los contactos que no volvían a entrar sin doc → invisibles en toda la app (ver errores-conocidos). El cliente no puede rellenarlo por otro usuario (reglas). 
 - **Descartado:** backfill 100% en cliente (imposible por reglas); denormalizar el perfil dentro del doc `friendship` (más invasivo y no cubre amistades existentes).
 
-### Biometría + secure-store — Vigente
-- **Por qué:** app financiera; proteger acceso y datos sensibles.
+### Biometría + secure-store — Obsoleta (retirada en 2.53.1)
+- Se quitó porque el producto es web (ver arquitectura.md, «Lo que NO existe»). Hoy no hay biometría ni secure-store.
 
 ### Google Sign-In nativo — Bajo revisión
 - **Qué:** bug de loading infinito en Google Sign-In nativo; fixes aplicados y pendientes en Firebase/GCloud. Ver memoria del proyecto.
