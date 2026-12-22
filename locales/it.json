@@ -205,9 +205,10 @@
   },
   "profile": {
     "sections": {
-      "account": "ACCOUNT",
-      "preferences": "PREFERENZE",
-      "support": "SUPPORTO"
+      "preferences": "Preferenze",
+      "space": "Il tuo spazio",
+      "security": "Sicurezza e dati",
+      "help": "Aiuto"
     },
     "editName": {
       "label": "Modifica nome",
@@ -240,15 +241,7 @@
         "desc": "Il tuo PIN è stato modificato correttamente."
       }
     },
-    "email": {
-      "label": "Email",
-      "dialog": {
-        "title": "Indirizzo email",
-        "pin": "Per cambiare la tua email contatta il supporto."
-      }
-    },
     "theme": {
-      "label": "Tema dell'app",
       "system": "Sistema",
       "light": "Chiaro",
       "dark": "Scuro"
@@ -256,10 +249,14 @@
     "language": {
       "label": "Lingua",
       "title": "Lingua",
-      "subtitle": "Seleziona la lingua dell'app"
+      "subtitle": "Seleziona la lingua dell'app",
+      "names": {
+        "es": "Español",
+        "en": "English",
+        "it": "Italiano"
+      }
     },
     "palette": {
-      "label": "Personalizzazione",
       "title": "Personalizzazione",
       "subtitle": "Personalizza l'identità visiva della tua app",
       "custom": "Tavolozza personalizzata",
@@ -301,13 +298,10 @@
       "infrared": "Infrarosso"
     },
     "faq": {
-      "label": "Cassetta dei suggerimenti"
-    },
-    "privacy": {
-      "label": "Informativa sulla privacy"
+      "label": "Domande e supporto",
+      "value": "Domande frequenti e cassetta dei suggerimenti"
     },
     "cards": {
-      "section": "Le mie carte",
       "label": "Le mie carte"
     },
     "signOut": {
@@ -319,14 +313,67 @@
       "confirm": "Disconnetti"
     },
     "providerEmail": "Email & PIN",
-    "userName": "@{{userName}}",
     "friends": {
-      "section": "SOCIAL",
       "label": "I miei amici"
     },
     "version": "Spendia v{{version}}",
     "userNameCopied": "Utente copiato",
-    "openProfile": "Vai al tuo profilo"
+    "openProfile": "Vai al tuo profilo",
+    "space": {
+      "cardsCount_one": "{{count}} carta",
+      "cardsCount_other": "{{count}} carte",
+      "friendsCount_one": "{{count}} amico",
+      "friendsCount_other": "{{count}} amici",
+      "requestsCount_one": "{{count}} richiesta",
+      "requestsCount_other": "{{count}} richieste"
+    },
+    "notif": {
+      "label": "Avvisi"
+    },
+    "appearance": {
+      "label": "Aspetto",
+      "title": "Aspetto",
+      "theme": "Tema",
+      "palette": "Palette",
+      "paletteHint": "Colori, sfondo e grafico",
+      "done": "Fatto"
+    },
+    "download": {
+      "label": "Scarica i miei dati",
+      "value": "Tutto ciò che è tuo in un file",
+      "title": "Scarica i miei dati",
+      "desc": "Prepariamo un file con profilo, carte, categorie, budget, obiettivi e movimenti.",
+      "cta": "Prepara il file",
+      "ready": "File scaricato",
+      "error": "Impossibile preparare il file. Riprova."
+    },
+    "legal": {
+      "label": "Privacy e termini",
+      "title": "Privacy e termini",
+      "privacy": "Informativa sulla privacy",
+      "terms": "Termini e condizioni"
+    },
+    "delete": {
+      "button": "Elimina il mio account",
+      "title": "Elimina il mio account",
+      "desc": "Questo elimina per sempre il tuo account Spendia.",
+      "item1": "Vengono eliminati movimenti, carte, obiettivi, budget e categorie.",
+      "item2": "I tuoi amici non vedranno più le spese che hai condiviso.",
+      "item3": "Non si può annullare.",
+      "downloadFirst": "Prima, scarica i miei dati",
+      "pinLabel": "Inserisci il PIN per confermare",
+      "googleHint": "Per confermare, ti chiederemo di accedere con il tuo account Google.",
+      "noMethod": "Da qui non possiamo confermare che l'account è tuo. Scrivici da Domande e supporto e ti aiutiamo.",
+      "confirm": "Elimina il mio account",
+      "wrongPin": "PIN errato",
+      "tooMany": "Troppi tentativi. Attendi qualche minuto e riprova.",
+      "error": "Impossibile eliminare l'account. Riprova.",
+      "done": "Il tuo account è stato eliminato"
+    },
+    "providerGoogle": "Google",
+    "heroLabel": "Il tuo account",
+    "copyUserName": "Copia utente @{{userName}}",
+    "defaultName": "Utente"
   },
   "personalization": {
     "sectionPalette": "Tavolozza colori",
@@ -411,37 +458,6 @@
     }
   },
   "settings": {
-    "title": "Impostazioni",
-    "sections": {
-      "appearance": "ASPETTO",
-      "security": "SICUREZZA",
-      "notifications": "NOTIFICHE",
-      "data": "DATI",
-      "about": "INFORMAZIONI"
-    },
-    "security": {
-      "changePin": "Cambia PIN",
-      "faceId": "Face ID / Touch ID",
-      "faceIdValue": "Disattivato"
-    },
-    "notifications": {
-      "push": "Notifiche push",
-      "pushValue": "Attivate",
-      "weekly": "Riepilogo settimanale via email"
-    },
-    "data": {
-      "export": "Esporta i miei dati",
-      "delete": "Elimina il mio account",
-      "deleteDialog": {
-        "title": "Elimina account",
-        "desc": "Sei sicuro? Questa azione non può essere annullata."
-      }
-    },
-    "about": {
-      "terms": "Termini e condizioni",
-      "version": "Versione"
-    },
-    "pageDesc": "Personalizza la tua esperienza su Spendia",
     "darkMode": "Modalità scura",
     "lightMode": "Modalità chiara"
   },

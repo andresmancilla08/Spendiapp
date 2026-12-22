@@ -205,9 +205,10 @@
   },
   "profile": {
     "sections": {
-      "account": "CUENTA",
-      "preferences": "PREFERENCIAS",
-      "support": "SOPORTE"
+      "preferences": "Preferencias",
+      "space": "Tu espacio",
+      "security": "Seguridad y datos",
+      "help": "Ayuda"
     },
     "editName": {
       "label": "Editar nombre",
@@ -240,15 +241,7 @@
         "desc": "Tu PIN se cambió correctamente."
       }
     },
-    "email": {
-      "label": "Correo",
-      "dialog": {
-        "title": "Correo electrónico",
-        "pin": "Para cambiar tu correo contacta soporte."
-      }
-    },
     "theme": {
-      "label": "Tema de la app",
       "system": "Sistema",
       "light": "Claro",
       "dark": "Oscuro"
@@ -256,10 +249,14 @@
     "language": {
       "label": "Idioma",
       "title": "Idioma",
-      "subtitle": "Selecciona el idioma de la app"
+      "subtitle": "Selecciona el idioma de la app",
+      "names": {
+        "es": "Español",
+        "en": "English",
+        "it": "Italiano"
+      }
     },
     "palette": {
-      "label": "Personalización",
       "title": "Personalización",
       "subtitle": "Personaliza la identidad visual de tu app",
       "custom": "Paleta propia",
@@ -301,13 +298,10 @@
       "infrared": "Infrarrojo"
     },
     "faq": {
-      "label": "Buzón de sugerencias"
-    },
-    "privacy": {
-      "label": "Política de privacidad"
+      "label": "Preguntas y soporte",
+      "value": "Dudas frecuentes y buzón de sugerencias"
     },
     "cards": {
-      "section": "Mis tarjetas",
       "label": "Mis tarjetas"
     },
     "signOut": {
@@ -319,14 +313,67 @@
       "confirm": "Cerrar sesión"
     },
     "providerEmail": "Email & PIN",
-    "userName": "@{{userName}}",
     "friends": {
-      "section": "SOCIAL",
       "label": "Mis amigos"
     },
     "version": "Spendia v{{version}}",
     "userNameCopied": "Usuario copiado",
-    "openProfile": "Ir a tu perfil"
+    "openProfile": "Ir a tu perfil",
+    "space": {
+      "cardsCount_one": "{{count}} tarjeta",
+      "cardsCount_other": "{{count}} tarjetas",
+      "friendsCount_one": "{{count}} amigo",
+      "friendsCount_other": "{{count}} amigos",
+      "requestsCount_one": "{{count}} solicitud",
+      "requestsCount_other": "{{count}} solicitudes"
+    },
+    "notif": {
+      "label": "Avisos"
+    },
+    "appearance": {
+      "label": "Apariencia",
+      "title": "Apariencia",
+      "theme": "Tema",
+      "palette": "Paleta",
+      "paletteHint": "Colores, fondo y gráfico",
+      "done": "Listo"
+    },
+    "download": {
+      "label": "Descargar mis datos",
+      "value": "Todo lo tuyo en un archivo",
+      "title": "Descargar mis datos",
+      "desc": "Preparamos un archivo con tu perfil, tarjetas, categorías, presupuestos, metas y movimientos.",
+      "cta": "Preparar archivo",
+      "ready": "Archivo descargado",
+      "error": "No se pudo preparar el archivo. Intenta de nuevo."
+    },
+    "legal": {
+      "label": "Privacidad y términos",
+      "title": "Privacidad y términos",
+      "privacy": "Política de privacidad",
+      "terms": "Términos y condiciones"
+    },
+    "delete": {
+      "button": "Borrar mi cuenta",
+      "title": "Borrar mi cuenta",
+      "desc": "Esto borra tu cuenta de Spendia para siempre.",
+      "item1": "Se borran tus movimientos, tarjetas, metas, presupuestos y categorías.",
+      "item2": "Tus amigos dejan de ver los gastos que compartiste.",
+      "item3": "No se puede deshacer.",
+      "downloadFirst": "Antes, descargar mis datos",
+      "pinLabel": "Escribe tu PIN para confirmar",
+      "googleHint": "Para confirmar, te pediremos que entres con tu cuenta de Google.",
+      "noMethod": "Desde aquí no podemos confirmar que la cuenta es tuya. Escríbenos desde Preguntas y soporte y te ayudamos.",
+      "confirm": "Borrar mi cuenta",
+      "wrongPin": "PIN incorrecto",
+      "tooMany": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+      "error": "No se pudo borrar la cuenta. Intenta de nuevo.",
+      "done": "Tu cuenta se borró"
+    },
+    "providerGoogle": "Google",
+    "heroLabel": "Tu cuenta",
+    "copyUserName": "Copiar usuario @{{userName}}",
+    "defaultName": "Usuario"
   },
   "personalization": {
     "sectionPalette": "Paleta de colores",
@@ -411,37 +458,6 @@
     }
   },
   "settings": {
-    "title": "Configuración",
-    "sections": {
-      "appearance": "APARIENCIA",
-      "security": "SEGURIDAD",
-      "notifications": "NOTIFICACIONES",
-      "data": "DATOS",
-      "about": "ACERCA DE"
-    },
-    "security": {
-      "changePin": "Cambiar PIN",
-      "faceId": "Face ID / Touch ID",
-      "faceIdValue": "Desactivado"
-    },
-    "notifications": {
-      "push": "Notificaciones push",
-      "pushValue": "Activadas",
-      "weekly": "Resumen semanal por email"
-    },
-    "data": {
-      "export": "Exportar mis datos",
-      "delete": "Eliminar mi cuenta",
-      "deleteDialog": {
-        "title": "Eliminar cuenta",
-        "desc": "¿Estás seguro? Esta acción no se puede deshacer."
-      }
-    },
-    "about": {
-      "terms": "Términos y condiciones",
-      "version": "Versión"
-    },
-    "pageDesc": "Personaliza tu experiencia en Spendia",
     "darkMode": "Modo oscuro",
     "lightMode": "Modo claro"
   },

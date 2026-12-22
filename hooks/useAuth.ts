@@ -6,11 +6,14 @@ import {
   updateProfile,
   updatePassword,
   reauthenticateWithCredential,
+  reauthenticateWithPopup,
   EmailAuthProvider,
+  GoogleAuthProvider,
   onAuthStateChanged as firebaseOnAuthStateChanged,
   User,
 } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
+import { Platform } from 'react-native';
 import { auth, functions } from '../config/firebase';
 
 export interface AuthUser {
@@ -58,6 +61,38 @@ export async function changePin(currentPin: string, newPin: string): Promise<voi
   const credential = EmailAuthProvider.credential(user.email, currentPin);
   await reauthenticateWithCredential(user, credential);
   await updatePassword(user, newPin);
+}
+
+/** Cómo confirma esta cuenta que es su dueño antes de algo irreversible. */
+export function reauthMethod(): 'pin' | 'google' | 'none' {
+  const ids = auth.currentUser?.providerData.map((p) => p.providerId) ?? [];
+  if (ids.includes('password')) return 'pin';
+  if (ids.includes('google.com') && Platform.OS === 'web') return 'google';
+  return 'none';
+}
+
+/**
+ * Borra la cuenta entera. El borrado lo hace el servidor (callable
+ * `deleteMyAccount`, sin parámetros); antes se exige una sesión recién
+ * confirmada: con el PIN, o con el popup de Google si la cuenta no tiene PIN.
+ * Sin esa confirmación, cualquiera con el teléfono desbloqueado podría borrarla.
+ *
+ * El popup de Google tiene que abrirse dentro del toque: no poner awaits antes.
+ */
+export async function deleteMyAccount(pin?: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user) throw new Error('No hay sesión activa');
+  const method = reauthMethod();
+  if (method === 'pin') {
+    if (!user.email || !pin) throw Object.assign(new Error('PIN requerido'), { code: 'auth/missing-password' });
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, pin));
+  } else if (method === 'google') {
+    await reauthenticateWithPopup(user, new GoogleAuthProvider());
+  } else {
+    throw Object.assign(new Error('Sin forma de confirmar la cuenta'), { code: 'auth/reauth-unavailable' });
+  }
+  await httpsCallable(functions, 'deleteMyAccount')();
+  await firebaseSignOut(auth).catch(() => {});
 }
 
 export async function sendPinResetEmail(email: string): Promise<void> {

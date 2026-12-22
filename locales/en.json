@@ -205,9 +205,10 @@
   },
   "profile": {
     "sections": {
-      "account": "ACCOUNT",
-      "preferences": "PREFERENCES",
-      "support": "SUPPORT"
+      "preferences": "Preferences",
+      "space": "Your space",
+      "security": "Security and data",
+      "help": "Help"
     },
     "editName": {
       "label": "Edit name",
@@ -240,15 +241,7 @@
         "desc": "Your PIN was changed successfully."
       }
     },
-    "email": {
-      "label": "Email",
-      "dialog": {
-        "title": "Email address",
-        "pin": "To change your email please contact support."
-      }
-    },
     "theme": {
-      "label": "App theme",
       "system": "System",
       "light": "Light",
       "dark": "Dark"
@@ -256,10 +249,14 @@
     "language": {
       "label": "Language",
       "title": "Language",
-      "subtitle": "Select the app language"
+      "subtitle": "Select the app language",
+      "names": {
+        "es": "Español",
+        "en": "English",
+        "it": "Italiano"
+      }
     },
     "palette": {
-      "label": "Personalization",
       "title": "Personalization",
       "subtitle": "Personalize your app's visual identity",
       "custom": "Custom palette",
@@ -301,13 +298,10 @@
       "infrared": "Infrared"
     },
     "faq": {
-      "label": "Suggestion box"
-    },
-    "privacy": {
-      "label": "Privacy policy"
+      "label": "Questions and support",
+      "value": "FAQ and suggestion box"
     },
     "cards": {
-      "section": "My cards",
       "label": "My cards"
     },
     "signOut": {
@@ -319,14 +313,67 @@
       "confirm": "Sign out"
     },
     "providerEmail": "Email & PIN",
-    "userName": "@{{userName}}",
     "friends": {
-      "section": "SOCIAL",
       "label": "My friends"
     },
     "version": "Spendia v{{version}}",
     "userNameCopied": "Username copied",
-    "openProfile": "Go to your profile"
+    "openProfile": "Go to your profile",
+    "space": {
+      "cardsCount_one": "{{count}} card",
+      "cardsCount_other": "{{count}} cards",
+      "friendsCount_one": "{{count}} friend",
+      "friendsCount_other": "{{count}} friends",
+      "requestsCount_one": "{{count}} request",
+      "requestsCount_other": "{{count}} requests"
+    },
+    "notif": {
+      "label": "Alerts"
+    },
+    "appearance": {
+      "label": "Appearance",
+      "title": "Appearance",
+      "theme": "Theme",
+      "palette": "Palette",
+      "paletteHint": "Colors, background and chart",
+      "done": "Done"
+    },
+    "download": {
+      "label": "Download my data",
+      "value": "Everything of yours in one file",
+      "title": "Download my data",
+      "desc": "We'll prepare a file with your profile, cards, categories, budgets, goals and transactions.",
+      "cta": "Prepare file",
+      "ready": "File downloaded",
+      "error": "Couldn't prepare the file. Please try again."
+    },
+    "legal": {
+      "label": "Privacy and terms",
+      "title": "Privacy and terms",
+      "privacy": "Privacy policy",
+      "terms": "Terms and conditions"
+    },
+    "delete": {
+      "button": "Delete my account",
+      "title": "Delete my account",
+      "desc": "This deletes your Spendia account forever.",
+      "item1": "Your transactions, cards, goals, budgets and categories are deleted.",
+      "item2": "Your friends stop seeing the expenses you shared.",
+      "item3": "It can't be undone.",
+      "downloadFirst": "Download my data first",
+      "pinLabel": "Enter your PIN to confirm",
+      "googleHint": "To confirm, we'll ask you to sign in with your Google account.",
+      "noMethod": "We can't confirm the account is yours from here. Write to us from Questions and support and we'll help.",
+      "confirm": "Delete my account",
+      "wrongPin": "Wrong PIN",
+      "tooMany": "Too many attempts. Wait a few minutes and try again.",
+      "error": "Couldn't delete the account. Please try again.",
+      "done": "Your account was deleted"
+    },
+    "providerGoogle": "Google",
+    "heroLabel": "Your account",
+    "copyUserName": "Copy username @{{userName}}",
+    "defaultName": "User"
   },
   "personalization": {
     "sectionPalette": "Color palette",
@@ -411,37 +458,6 @@
     }
   },
   "settings": {
-    "title": "Settings",
-    "sections": {
-      "appearance": "APPEARANCE",
-      "security": "SECURITY",
-      "notifications": "NOTIFICATIONS",
-      "data": "DATA",
-      "about": "ABOUT"
-    },
-    "security": {
-      "changePin": "Change PIN",
-      "faceId": "Face ID / Touch ID",
-      "faceIdValue": "Disabled"
-    },
-    "notifications": {
-      "push": "Push notifications",
-      "pushValue": "Enabled",
-      "weekly": "Weekly email summary"
-    },
-    "data": {
-      "export": "Export my data",
-      "delete": "Delete my account",
-      "deleteDialog": {
-        "title": "Delete account",
-        "desc": "Are you sure? This action cannot be undone."
-      }
-    },
-    "about": {
-      "terms": "Terms and conditions",
-      "version": "Version"
-    },
-    "pageDesc": "Customize your Spendia experience",
     "darkMode": "Dark mode",
     "lightMode": "Light mode"
   },
