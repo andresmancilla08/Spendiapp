@@ -83,7 +83,7 @@
     "sendButton": "Enviar código",
     "errorEmailCheck": "Verifica tu correo e intenta de nuevo.",
     "stepsIntro": "Tres pasos y vuelves a entrar.",
-    "step1": "Te enviamos un código de 4 dígitos a ese correo.",
+    "step1": "Te enviamos un código de 6 dígitos a ese correo.",
     "step2": "Lo escribes aquí antes de 10 minutos.",
     "step3": "Eliges un PIN nuevo y listo.",
     "backToLogin": "Volver a iniciar sesión"
@@ -2123,18 +2123,12 @@
     "contrastWarning": "Con este color algún texto queda justo de contraste. Prueba a cambiar el acabado."
   },
   "setPin": {
-    "title": "Crea tu PIN",
-    "subtitle": "Ahora el PIN es de {{count}} dígitos. Elige el tuyo para seguir usando Spendia: el que tienes ahora es temporal y lo conoce cualquiera.",
-    "newLabel": "TU NUEVO PIN",
-    "confirmLabel": "REPÍTELO",
-    "save": "Guardar y continuar",
+    "title": "Confirma que el correo es tuyo",
+    "subtitle": "Por seguridad, el PIN temporal ya no sirve. Te enviamos un código a {{email}} y eliges tu PIN de {{count}} dígitos.",
+    "send": "Enviarme el código",
     "signOut": "Cerrar sesión",
-    "success": "PIN actualizado",
     "errors": {
-      "mismatch": "Los PIN no coinciden",
-      "sameAsDefault": "Ese es el PIN temporal. Elige uno tuyo.",
-      "staleSession": "Por seguridad, vuelve a entrar para cambiar el PIN.",
-      "generic": "No se pudo guardar el PIN. Inténtalo de nuevo."
+      "generic": "No se pudo enviar el código. Inténtalo de nuevo."
     }
   },
   "cardChip": {

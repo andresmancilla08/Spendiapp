@@ -24,7 +24,8 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext';
 import { Fonts } from '../../config/fonts';
 import AppIcon from '../../components/AppIcon';
-import { resetPinWithOtp } from '../../hooks/useAuth';
+import { resetPinWithOtp, signOut } from '../../hooks/useAuth';
+import { auth } from '../../config/firebase';
 import { useToast } from '../../context/ToastContext';
 
 export default function ForgotPinResetScreen() {
@@ -66,6 +67,10 @@ export default function ForgotPinResetScreen() {
     setLoading(true);
     try {
       await resetPinWithOtp(email, otp, pin);
+      // El servidor cierra las sesiones abiertas con el PIN anterior. Si esta
+      // pantalla se abrió con sesión (cuenta que venía del PIN por defecto), se
+      // cierra aquí también y se entra de nuevo con el PIN nuevo.
+      if (auth.currentUser) await signOut().catch(() => {});
       showToast(t('profile.changePin.success.title'), 'success');
       transitionRef.current?.animateOut(() => {
         router.replace('/(auth)/login-email');

@@ -194,7 +194,10 @@ function AppGuard({ i18nReady, fontsLoaded }: { i18nReady: boolean; fontsLoaded:
           typeof data.blockedUntil.toDate === 'function' &&
           data.blockedUntil.toDate() > now;
         setUserIsBlocked(blockedByFlag || blockedByTime);
-        setNeedsPin(data.pinV2 !== true);
+        // Solo las cuentas que la migración marcó con `pinV2: false`. Una cuenta
+        // nueva no trae el campo y ya eligió su PIN al registrarse: antes también
+        // caía aquí y tenía que crear el PIN dos veces.
+        setNeedsPin(data.pinV2 === false);
         setIsBlockedChecked(true);
       },
       () => {
@@ -260,6 +263,9 @@ function AppGuard({ i18nReady, fontsLoaded }: { i18nReady: boolean; fontsLoaded:
       // 3. PIN por defecto de la migración: no se entra a ningún sitio hasta
       //    tener uno propio. Va después de "bloqueado" y antes que todo lo demás.
       if (needsPin) {
+        // Se deja pasar al flujo del código por correo, que es el que confirma
+        // que la cuenta es suya y le pone el PIN nuevo.
+        if (pathname === '/forgot-pin-otp' || pathname === '/forgot-pin-reset') return;
         navigate('/(auth)/set-pin');
         return;
       }
@@ -308,7 +314,9 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    initI18n().then(() => setI18nReady(true));
+    // Si la carga de idiomas falla, la app no se queda para siempre en el splash:
+    // i18next sigue con el idioma de respaldo.
+    initI18n().catch((err) => console.warn('[i18n] init falló', err)).finally(() => setI18nReady(true));
   }, []);
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { aiHeaders } from '../utils/authHeaders';
 
 // Insight IA proactivo para "Tu mes en una frase".
 // Server-side en Vercel (api/insight.js) → mantiene la API key fuera del cliente.
@@ -68,7 +69,7 @@ export function useAiInsight({ enabled, uid, year, month, input }: Params): AiIn
       try {
         const r = await fetch(INSIGHT_URL, {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: await aiHeaders(),
           body: JSON.stringify(inputRef.current),
           signal: controller.signal,
         });

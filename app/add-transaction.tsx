@@ -22,6 +22,7 @@ import { addDoc, collection, Timestamp, writeBatch, doc } from 'firebase/firesto
 import { db } from '../config/firebase';
 import { useAuthStore } from '../store/authStore';
 import { useTheme } from '../context/ThemeContext';
+import { parseRate } from '../utils/parseRate';
 import { accentInk, readableTint } from '../utils/contrast';
 import { FieldLabel, FieldError } from '../components/FormField';
 import { useToast } from '../context/ToastContext';
@@ -396,7 +397,7 @@ export default function AddTransactionScreen() {
   const isCredit = selectedCard?.type === 'credit';
   const showInstallments = isCredit && installmentCount > 1;
 
-  const teaValue = teaInput !== '' ? parseFloat(teaInput) : null;
+  const teaValue = parseRate(teaInput);
   const teaValid = !showInstallments || !withInterest || (teaValue !== null && teaValue > 0 && teaValue <= 200);
 
   const sharedParticipantRequired = !isShared || sharedParticipants.length > 0;
@@ -494,7 +495,7 @@ export default function AddTransactionScreen() {
     setLoading(true);
     setError('');
     try {
-      const teaValueNum = teaInput !== '' ? parseFloat(teaInput) : null;
+      const teaValueNum = parseRate(teaInput);
       const isInstallment = isCredit && type === 'expense' && installmentCount > 1;
 
       if (isSentIncome && sentIncomeRecipient) {
@@ -1303,7 +1304,7 @@ export default function AddTransactionScreen() {
                 participants={sharedParticipants}
                 onParticipantsChange={setSharedParticipants}
                 amount={parsedAmount}
-                interestRate={installmentCount > 1 && withInterest && teaInput ? parseFloat(teaInput) : 0}
+                interestRate={installmentCount > 1 && withInterest ? (parseRate(teaInput) ?? 0) : 0}
                 installmentCount={installmentCount}
                 ownerPercentage={ownerPercentage}
                 onOwnerPercentageChange={setOwnerPercentage}

@@ -8,7 +8,6 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,6 +24,7 @@ import { registerWithEmailAndPin } from '../../hooks/useAuth';
 import { createUserProfile } from '../../hooks/useUserProfile';
 import { auth } from '../../config/firebase';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../context/ToastContext';
 import { useTheme } from '../../context/ThemeContext';
 import { accentInk } from '../../utils/contrast';
 import { authTokens } from '../../utils/authTheme';
@@ -49,6 +49,7 @@ export default function RegisterScreen() {
   const tk = authTokens(colors, isDark);
   const { setJustRegistered, setUser } = useAuthStore();
   const { flags } = useFlags();
+  const { showToast } = useToast();
 
   const isNameValid = name.trim().length >= 2;
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -57,8 +58,9 @@ export default function RegisterScreen() {
   const canSubmit = isNameValid && isEmailValid && pinComplete && termsAccepted;
 
   const handleContinue = async () => {
-    if (!isNameValid) { Alert.alert('Error', t('errors.fillAllFields')); return; }
-    if (!isEmailValid) { Alert.alert('Error', t('errors.invalidEmail')); return; }
+    // `Alert.alert` no hace nada en la web: el registro fallaba sin decir por qué.
+    if (!isNameValid) { showToast(t('errors.fillAllFields'), 'error'); return; }
+    if (!isEmailValid) { showToast(t('errors.invalidEmail'), 'error'); return; }
     setLoading(true);
     try {
       setJustRegistered(true);
@@ -74,9 +76,9 @@ export default function RegisterScreen() {
     } catch (e: any) {
       setJustRegistered(false);
       if (e?.code === 'auth/email-already-in-use') {
-        Alert.alert(t('dialogs.emailTaken.title'), t('dialogs.emailTaken.description'));
+        showToast(t('dialogs.emailTaken.description'), 'error');
       } else {
-        Alert.alert('Error', t('errors.genericError'));
+        showToast(t('errors.genericError'), 'error');
       }
     } finally {
       setLoading(false);

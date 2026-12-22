@@ -8,6 +8,7 @@
  * está, se descarta.
  */
 import { CATEGORY_ICON_NAMES, KEYWORD_ICONS, FALLBACK_ICON, isCategoryIcon } from '../constants/categoryIconData';
+import { aiHeaders } from './authHeaders';
 
 const normalize = (s: string): string =>
   s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -37,7 +38,7 @@ export async function suggestIconRemote(name: string): Promise<string | null> {
   try {
     const r = await fetch('https://spendia.co/api/suggest-icon', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: await aiHeaders(),
       body: JSON.stringify({ name, catalog: CATEGORY_ICON_NAMES, fallback: FALLBACK_ICON }),
     });
     if (!r.ok) return null;

@@ -1,3 +1,4 @@
+import { aiHeaders } from './authHeaders';
 const KEYWORD_MAP: Record<string, string[]> = {
   food: [
     'almuerzo', 'desayuno', 'cena', 'comida', 'restaurante', 'mercado', 'supermercado',
@@ -83,7 +84,7 @@ export async function categorizeRemote(description: string): Promise<string | nu
   try {
     const r = await fetch('https://spendia.co/api/categorize', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: await aiHeaders(),
       body: JSON.stringify({ description }),
     });
     if (!r.ok) return null;
