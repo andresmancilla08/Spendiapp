@@ -1075,9 +1075,14 @@
     "title": "Cosa c’è di nuovo?",
     "subtitle": "Ecco cosa è cambiato in Spendia.",
     "dismiss": "Ho capito",
-    "movementCard": {
-      "title": "Vedi il nome completo di ogni movimento",
-      "item1": "Il nome ora sta in alto, su tutta la larghezza della card e fino a 3 righe, nello storico e nella home"
+    "free": {
+      "title": "Spendia ora è gratuita",
+      "item1": "Tutte le funzioni sono disponibili per te, senza piani né pagamenti"
+    },
+    "security": {
+      "title": "Il tuo account, più protetto",
+      "item1": "Il codice per recuperare il PIN ora ha 6 cifre",
+      "item2": "Recuperare il PIN da spendia.co funziona di nuovo"
     }
   },
   "incomeClaim": {
@@ -1633,7 +1638,7 @@
           },
           {
             "type": "li",
-            "text": "Riepiloghi automatici: quando l'utente ha un abbonamento attivo, vengono inviate a un fornitore di intelligenza artificiale cifre AGGREGATE del suo mese (totali e nomi delle categorie) per redigere un riepilogo. Non vengono inviati movimenti singoli, nomi né dati di contatto."
+            "text": "Riepiloghi automatici: vengono inviate a un fornitore di intelligenza artificiale cifre AGGREGATE del mese dell'utente (totali e nomi delle categorie) per redigere un riepilogo. Non vengono inviati movimenti singoli, nomi né dati di contatto."
           }
         ]
       },
@@ -1734,7 +1739,7 @@
           },
           {
             "type": "li",
-            "text": "Controllo lato server delle modifiche sensibili dell'account, affinché un client manomesso non possa concedersi funzioni a pagamento o permessi di amministrazione."
+            "text": "Controllo lato server delle modifiche sensibili dell'account, affinché un client manomesso non possa concedersi permessi di amministrazione."
           }
         ]
       },
@@ -1896,19 +1901,11 @@
         ]
       },
       {
-        "title": "5. Funzioni Premium",
+        "title": "5. Servizio gratuito",
         "blocks": [
           {
             "type": "p",
-            "text": "Spendia offre funzionalità aggiuntive tramite un abbonamento Premium. L'accesso a queste funzioni richiede il pagamento di un canone periodico indicato nell'app."
-          },
-          {
-            "type": "p",
-            "text": "La sottoscrizione del Premium è temporaneamente disabilitata in attesa dell'attivazione di un gateway di pagamento autorizzato. Quando sarà disponibile, il pagamento avverrà tramite tale gateway e l'accesso Premium sarà attivato automaticamente alla conferma dell'operazione. Gli abbonamenti sottoscritti tramite gli store applicativi sono inoltre disciplinati dalle condizioni di Apple o Google, a seconda dei casi."
-          },
-          {
-            "type": "p",
-            "text": "Le tariffe possono variare con un preavviso di almeno 30 giorni. I periodi già pagati non sono rimborsabili, salvo guasto tecnico imputabile esclusivamente a Spendia o qualora la legge applicabile riconosca all'Utente un diritto di recesso. Spendia si riserva il diritto di modificare, sospendere o interrompere le funzioni Premium in qualsiasi momento, con un preavviso all'Utente di almeno 15 giorni."
+            "text": "Spendia è gratuita: tutte le sue funzioni sono disponibili senza costi, senza abbonamenti e senza pagamenti nell'app."
           }
         ]
       },
@@ -1980,7 +1977,7 @@
           },
           {
             "type": "p",
-            "text": "La responsabilità complessiva di Spendia nei confronti dell'Utente, per qualsiasi causa, non potrà superare l'importo pagato dall'Utente negli ultimi tre (3) mesi a titolo di abbonamento Premium, o zero (0) pesos se l'Utente utilizza il piano gratuito. Nulla nei presenti Termini esclude la responsabilità che la legge non consente di limitare."
+            "text": "La responsabilità complessiva di Spendia nei confronti dell'Utente, per qualsiasi causa, non potrà superare zero (0) pesos, trattandosi di un servizio gratuito. Nulla nei presenti Termini esclude la responsabilità che la legge non consente di limitare."
           }
         ]
       },

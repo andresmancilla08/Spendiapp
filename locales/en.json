@@ -1075,9 +1075,14 @@
     "title": "What’s new?",
     "subtitle": "Here’s what changed in Spendia.",
     "dismiss": "Got it",
-    "movementCard": {
-      "title": "See the full name of every transaction",
-      "item1": "The name now sits on top, across the whole card and up to 3 lines, in History and on Home"
+    "free": {
+      "title": "Spendia is now free",
+      "item1": "Every feature is available to you, with no plans or payments"
+    },
+    "security": {
+      "title": "Your account, better protected",
+      "item1": "The PIN recovery code now has 6 digits",
+      "item2": "Recovering your PIN on spendia.co works again"
     }
   },
   "incomeClaim": {
@@ -1633,7 +1638,7 @@
           },
           {
             "type": "li",
-            "text": "Automated summaries: when the user has an active subscription, AGGREGATED figures for their month (totals and category names) are sent to an artificial intelligence provider to draft a summary. Individual transactions, names and contact details are never sent."
+            "text": "Automated summaries: AGGREGATED figures for the user's month (totals and category names) are sent to an artificial intelligence provider to draft a summary. Individual transactions, names and contact details are never sent."
           }
         ]
       },
@@ -1734,7 +1739,7 @@
           },
           {
             "type": "li",
-            "text": "Server-side review of sensitive account changes, so that a tampered client cannot grant itself paid features or administrative permissions."
+            "text": "Server-side review of sensitive account changes, so that a tampered client cannot grant itself administrative permissions."
           }
         ]
       },
@@ -1896,19 +1901,11 @@
         ]
       },
       {
-        "title": "5. Premium Features",
+        "title": "5. Free Service",
         "blocks": [
           {
             "type": "p",
-            "text": "Spendia offers additional features under a Premium subscription. Access to these features requires payment of a recurring fee set out in the app."
-          },
-          {
-            "type": "p",
-            "text": "Premium sign-up is temporarily disabled while an authorised payment gateway is being enabled. Once available, payment will be made through that gateway and Premium access will be activated automatically upon confirmation of the transaction. Subscriptions purchased through app stores are additionally governed by Apple's or Google's terms, as applicable."
-          },
-          {
-            "type": "p",
-            "text": "Fees are subject to change with at least 30 days' notice. Periods already paid for are non-refundable except in the event of a technical failure attributable solely to Spendia, or where applicable law grants the User a right of withdrawal. Spendia reserves the right to modify, suspend or discontinue Premium features at any time, giving the User at least 15 days' notice."
+            "text": "Spendia is free: all of its features are available at no cost, with no subscriptions and no in-app payments."
           }
         ]
       },
@@ -1980,7 +1977,7 @@
           },
           {
             "type": "p",
-            "text": "Spendia's total liability towards the User, on any ground, shall not exceed the amount paid by the User over the last three (3) months for the Premium subscription, or zero (0) pesos if the User is on the free plan. Nothing in these Terms excludes liability that the law does not allow to be limited."
+            "text": "Spendia's total liability towards the User, on any ground, shall not exceed zero (0) pesos, as the service is provided free of charge. Nothing in these Terms excludes liability that the law does not allow to be limited."
           }
         ]
       },

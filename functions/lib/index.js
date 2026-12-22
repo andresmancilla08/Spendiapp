@@ -252,7 +252,10 @@ exports.resetPinWithOtp = (0, https_1.onCall)(async (request) => {
     await admin.auth().revokeRefreshTokens(uid);
     // Quien llega hasta aquí acaba de elegir un PIN suyo: no tiene sentido que el
     // gate se lo vuelva a pedir al entrar.
-    await db.collection('users').doc(uid).set({ pinV2: true, pinSetAt: admin.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    await db.collection('users').doc(uid).set(
+    // `_srv`: escritura legítima del servidor; sin la marca, el vigilante de
+    // campos sensibles la tomaría por manipulación y devolvería `pinV2` a false.
+    { pinV2: true, pinSetAt: admin.firestore.FieldValue.serverTimestamp(), _srv: true }, { merge: true });
     await resetRef.delete();
     return { success: true };
 });

@@ -1075,9 +1075,14 @@
     "title": "¿Qué hay de nuevo?",
     "subtitle": "Esto cambió en Spendia.",
     "dismiss": "Entendido",
-    "movementCard": {
-      "title": "Ves el nombre completo de cada movimiento",
-      "item1": "El nombre va arriba, a todo el ancho del card y en hasta 3 líneas, en el historial y en el inicio"
+    "free": {
+      "title": "Spendia ahora es gratis",
+      "item1": "Todas las funciones están disponibles para ti, sin planes ni pagos"
+    },
+    "security": {
+      "title": "Tu cuenta, más protegida",
+      "item1": "El código para recuperar el PIN ahora tiene 6 dígitos",
+      "item2": "Recuperar el PIN desde spendia.co vuelve a funcionar"
     }
   },
   "incomeClaim": {
@@ -1633,7 +1638,7 @@
           },
           {
             "type": "li",
-            "text": "Resúmenes automáticos: cuando el usuario tiene una suscripción activa, se envían a un proveedor de inteligencia artificial cifras AGREGADAS de su mes (totales y nombres de categoría) para redactar un resumen. No se envían movimientos individuales, nombres ni datos de contacto."
+            "text": "Resúmenes automáticos: se envían a un proveedor de inteligencia artificial cifras AGREGADAS del mes del usuario (totales y nombres de categoría) para redactar un resumen. No se envían movimientos individuales, nombres ni datos de contacto."
           }
         ]
       },
@@ -1734,7 +1739,7 @@
           },
           {
             "type": "li",
-            "text": "Revisión de los cambios sensibles de la cuenta en el servidor, para que un cliente manipulado no pueda concederse funciones de pago ni permisos de administración."
+            "text": "Revisión de los cambios sensibles de la cuenta en el servidor, para que un cliente manipulado no pueda concederse permisos de administración."
           }
         ]
       },
@@ -1896,19 +1901,11 @@
         ]
       },
       {
-        "title": "5. Funciones Premium",
+        "title": "5. Servicio gratuito",
         "blocks": [
           {
             "type": "p",
-            "text": "Spendia ofrece funcionalidades adicionales bajo una modalidad de suscripción Premium. El acceso a estas funciones requiere el pago de una tarifa periódica establecida en la aplicación."
-          },
-          {
-            "type": "p",
-            "text": "La contratación del Premium está temporalmente deshabilitada mientras se habilita una pasarela de pago autorizada. Cuando esté disponible, el pago se realizará a través de dicha pasarela y el acceso Premium se activará de forma automática al confirmarse la operación. Las suscripciones contratadas a través de las tiendas de aplicaciones se rigen además por las condiciones de Apple o Google, según corresponda."
-          },
-          {
-            "type": "p",
-            "text": "Las tarifas están sujetas a cambios con previo aviso de al menos 30 días. Los períodos ya pagados no son reembolsables salvo falla técnica atribuible exclusivamente a Spendia o cuando la ley aplicable reconozca al Usuario un derecho de retracto. Spendia se reserva el derecho de modificar, suspender o discontinuar funciones Premium en cualquier momento, notificando al Usuario con al menos 15 días de anticipación."
+            "text": "Spendia es gratuita: todas sus funciones están disponibles sin costo, sin suscripciones y sin pagos dentro de la aplicación."
           }
         ]
       },
@@ -1980,7 +1977,7 @@
           },
           {
             "type": "p",
-            "text": "La responsabilidad total de Spendia frente al Usuario, por cualquier causa, no podrá exceder el monto pagado por el Usuario en los últimos tres (3) meses por concepto de suscripción Premium, o cero (0) pesos si el Usuario usa el plan gratuito. Nada en estos Términos excluye la responsabilidad que la ley no permita limitar."
+            "text": "La responsabilidad total de Spendia frente al Usuario, por cualquier causa, no podrá exceder cero (0) pesos, por tratarse de un servicio gratuito. Nada en estos Términos excluye la responsabilidad que la ley no permita limitar."
           }
         ]
       },
