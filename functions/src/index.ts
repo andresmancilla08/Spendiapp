@@ -9,6 +9,7 @@ import { Resend } from 'resend';
 import { getPaletteColors } from './paletteColors';
 import { generateOtpEmail } from './emailTemplate';
 import { nextWindow, NOTIF_LIMIT_PER_WINDOW, RateWindow } from './notifRate';
+import { pushForNotification, runDailyReminders, runWeeklySummary } from './push';
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -350,36 +351,125 @@ export const mirrorPublicProfile = onDocumentWritten('users/{userId}', async (ev
 
 export const throttleNotifications = onDocumentCreated('notifications/{notifId}', async (event) => {
   const snap = event.data;
-  const fromUserId = snap?.data()?.data?.fromUserId;
-  if (!snap || typeof fromUserId !== 'string') return;
+  const notif = snap?.data();
+  if (!snap || !notif) return;
+  const fromUserId = notif.data?.fromUserId;
 
-  const rateRef = db.collection('notification_rate').doc(fromUserId);
+  // Las que crea el servidor (recordatorio de metas) no llevan emisor: no hay
+  // límite que aplicar y van directo al push.
+  if (typeof fromUserId === 'string') {
+    const rateRef = db.collection('notification_rate').doc(fromUserId);
 
-  const result = await db.runTransaction(async (tx) => {
-    const doc = await tx.get(rateRef);
-    const data = doc.data();
-    const prev: RateWindow | null = data
-      ? {
-          windowStartMs: (data.windowStart as admin.firestore.Timestamp).toMillis(),
-          count: data.count as number,
-        }
-      : null;
+    const result = await db.runTransaction(async (tx) => {
+      const doc = await tx.get(rateRef);
+      const data = doc.data();
+      const prev: RateWindow | null = data
+        ? {
+            windowStartMs: (data.windowStart as admin.firestore.Timestamp).toMillis(),
+            count: data.count as number,
+          }
+        : null;
 
-    const next = nextWindow(prev, Date.now());
-    tx.set(rateRef, {
-      windowStart: admin.firestore.Timestamp.fromMillis(next.windowStartMs),
-      count: next.count,
+      const next = nextWindow(prev, Date.now());
+      tx.set(rateRef, {
+        windowStart: admin.firestore.Timestamp.fromMillis(next.windowStartMs),
+        count: next.count,
+      });
+      return next;
     });
-    return next;
-  });
 
-  if (result.overLimit) {
-    await snap.ref.delete();
-    console.warn(
-      `[throttleNotifications] ${fromUserId} superó ${NOTIF_LIMIT_PER_WINDOW}/hora ` +
-        `(${result.count}); notificación ${event.params.notifId} descartada`,
-    );
+    if (result.overLimit) {
+      await snap.ref.delete();
+      console.warn(
+        `[throttleNotifications] ${fromUserId} superó ${NOTIF_LIMIT_PER_WINDOW}/hora ` +
+          `(${result.count}); notificación ${event.params.notifId} descartada`,
+      );
+      return;
+    }
   }
+
+  // La notificación se queda: también sale como aviso push si la persona lo quiere.
+  if (typeof notif.toUserId === 'string' && typeof notif.type === 'string') {
+    try {
+      await pushForNotification(notif.toUserId, notif.type, (notif.data ?? {}) as Record<string, unknown>, event.params.notifId);
+    } catch (err) {
+      console.error('[push] no se pudo enviar', (err as Error)?.message ?? err);
+    }
+  }
+});
+
+// ── Avisos push programados ──────────────────────────────────────────────────
+// Cada hora en punto (hora de Colombia): atiende a quienes tienen su hora de
+// recordatorios ahora (7 a. m. por defecto).
+export const pushDailyReminders = onSchedule(
+  { schedule: '0 * * * *', timeZone: 'America/Bogota' },
+  async () => { await runDailyReminders(); },
+);
+
+// Domingo 7 p. m.: resumen semanal (apagado por defecto).
+export const pushWeeklySummary = onSchedule(
+  { schedule: '0 19 * * 0', timeZone: 'America/Bogota' },
+  async () => { await runWeeklySummary(); },
+);
+
+// ── Borrar mi cuenta ─────────────────────────────────────────────────────────
+// La app re-autentica con el PIN (o Google) justo antes; aquí se exige que el
+// inicio de sesión sea de los últimos 5 minutos. Borra todo lo de la persona y
+// su cuenta de Auth. Los consentimientos se conservan como prueba legal (Ley
+// 1581): no tienen datos financieros.
+
+async function deleteQueryInBatches(q: admin.firestore.Query): Promise<number> {
+  let total = 0;
+  for (;;) {
+    const snap = await q.limit(400).get();
+    if (snap.empty) return total;
+    const batch = db.batch();
+    snap.docs.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+    total += snap.size;
+  }
+}
+
+export const deleteMyAccount = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Se requiere autenticación');
+  const uid = request.auth.uid;
+  const authTime = Number(request.auth.token.auth_time ?? 0) * 1000;
+  if (!authTime || Date.now() - authTime > 5 * 60 * 1000) {
+    throw new HttpsError('failed-precondition', 'Vuelve a confirmar tu PIN para borrar la cuenta');
+  }
+  const email = String(request.auth.token.email ?? '').trim().toLowerCase();
+
+  const byField = (coll: string, field: string) => db.collection(coll).where(field, '==', uid);
+  await deleteQueryInBatches(byField('transactions', 'userId'));
+  for (const coll of ['cards', 'budgets', 'categories', 'goals']) {
+    await deleteQueryInBatches(byField(coll, 'userId'));
+  }
+  await deleteQueryInBatches(byField('friendships', 'fromId'));
+  await deleteQueryInBatches(byField('friendships', 'toId'));
+  await deleteQueryInBatches(byField('notifications', 'toUserId'));
+
+  const groups = await byField('expenseGroups', 'createdBy').get();
+  for (const g of groups.docs) {
+    await deleteQueryInBatches(g.ref.collection('expenses'));
+    await g.ref.delete();
+  }
+  // Gastos compartidos que él creó: se borra la coordinación; las copias de los
+  // demás participantes son de ellos y se quedan en su cuenta.
+  await deleteQueryInBatches(byField('sharedTransactions', 'ownerUid'));
+
+  const userRef = db.collection('users').doc(uid);
+  await deleteQueryInBatches(userRef.collection('pushTokens'));
+  await deleteQueryInBatches(userRef.collection('pushState'));
+  await Promise.all([
+    db.collection('publicProfiles').doc(uid).delete(),
+    db.collection('notification_rate').doc(uid).delete(),
+    db.collection('pin_resets').doc(uid).delete(),
+    email ? db.collection('pendingExternalLinks').doc(email).delete() : Promise.resolve(),
+  ]);
+  await userRef.delete();
+  await admin.auth().deleteUser(uid);
+  console.log(`[deleteMyAccount] cuenta ${uid} borrada`);
+  return { success: true };
 });
 
 // Backfill one-time: rellena publicProfiles para todos los usuarios existentes.

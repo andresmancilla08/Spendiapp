@@ -1120,14 +1120,15 @@
     "title": "¿Qué hay de nuevo?",
     "subtitle": "Esto cambió en Spendia.",
     "dismiss": "Entendido",
-    "free": {
-      "title": "Spendia ahora es gratis",
-      "item1": "Todas las funciones están disponibles para ti, sin planes ni pagos"
+    "push": {
+      "title": "Spendia te avisa a tiempo",
+      "item1": "Activa los avisos en Perfil › Avisos: cortes de tarjeta, gastos fijos, presupuestos y amigos",
+      "item2": "En iPhone, primero agrega Spendia a tu pantalla de inicio"
     },
-    "security": {
-      "title": "Tu cuenta, más protegida",
-      "item1": "El código para recuperar el PIN ahora tiene 6 dígitos",
-      "item2": "Recuperar el PIN desde spendia.co vuelve a funcionar"
+    "account": {
+      "title": "Tu cuenta, más ordenada",
+      "item1": "Perfil reúne tu espacio, preferencias, seguridad y ayuda",
+      "item2": "Notificaciones agrupadas por día, con filtros"
     }
   },
   "incomeClaim": {

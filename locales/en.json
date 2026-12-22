@@ -1120,14 +1120,15 @@
     "title": "What’s new?",
     "subtitle": "Here’s what changed in Spendia.",
     "dismiss": "Got it",
-    "free": {
-      "title": "Spendia is now free",
-      "item1": "Every feature is available to you, with no plans or payments"
+    "push": {
+      "title": "Spendia lets you know in time",
+      "item1": "Turn on alerts in Profile › Alerts: card closing dates, fixed expenses, budgets and friends",
+      "item2": "On iPhone, add Spendia to your Home Screen first"
     },
-    "security": {
-      "title": "Your account, better protected",
-      "item1": "The PIN recovery code now has 6 digits",
-      "item2": "Recovering your PIN on spendia.co works again"
+    "account": {
+      "title": "Your account, better organized",
+      "item1": "Profile brings together your space, preferences, security and help",
+      "item2": "Notifications grouped by day, with filters"
     }
   },
   "incomeClaim": {

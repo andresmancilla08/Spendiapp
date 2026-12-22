@@ -141,6 +141,23 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(sensitiveUserFields());
       allow update: if request.auth != null && request.auth.uid == userId && noSensitiveFieldsModified();
       allow delete: if false;
+
+      // Un token de avisos push por dispositivo (id = el token). Solo su dueño.
+      match /pushTokens/{token} {
+        allow read, delete: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['token', 'platform', 'userAgent', 'createdAt', 'lastSeenAt'])
+          && request.resource.data.token == token
+          && request.resource.data.token is string
+          && request.resource.data.token.size() < 1024
+          && request.resource.data.get('userAgent', '') is string
+          && request.resource.data.get('userAgent', '').size() <= 300;
+      }
+
+      // Qué avisos de presupuesto ya se mandaron: solo el servidor.
+      match /pushState/{docId} {
+        allow read, write: if false;
+      }
     }
 
     // [M-1] Perfil público mínimo (userName/displayName/photoURL) — legible por
