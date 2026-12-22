@@ -441,7 +441,9 @@
       "terms": "Terms and conditions",
       "version": "Version"
     },
-    "pageDesc": "Customize your Spendia experience"
+    "pageDesc": "Customize your Spendia experience",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode"
   },
   "addTransaction": {
     "title": "New transaction",
@@ -1164,9 +1166,6 @@
     "movementCount_other": "{{count}} movements"
   },
   "tools": {
-    "accessCount": "{{n}} with Premium",
-    "accessCta": "Unlock",
-    "accessTitle": "More tools await",
     "budgetCard": {
       "title": "Monthly budget",
       "description": "Set spending limits by category and stay in control"
@@ -1190,7 +1189,6 @@
     "groupPlan": "Plan",
     "groupShare": "Share",
     "groupUnderstand": "Understand",
-    "lockedHint": "Unlocks with Premium",
     "metricBudget": "{{n}} limits · {{amount}}",
     "metricBudgetEmpty": "Set your first limit",
     "metricCategories": "{{n}} categories",
@@ -1255,9 +1253,6 @@
     "gaugeThreshold": "I feel comfortable up to",
     "headerFee": "Monthly",
     "headerPrice": "Price",
-    "impactLockedBody": "Cross this instalment with your income, the instalments already running and your budget.",
-    "impactLockedTitle": "Does it fit your month?",
-    "impactUnlock": "See it with Premium",
     "installmentSingle": "single payment",
     "installmentsLabel": "Instalments",
     "installmentsPlural": "instalments",
@@ -1502,74 +1497,6 @@
     "title": "Account suspended",
     "subtitle": "Your account has been temporarily suspended. Contact support if you think this is a mistake.",
     "contact": "Contact support"
-  },
-  "premiumWelcome": {
-    "badge": "PREMIUM ACTIVE",
-    "subtitle": "Ten new modules, active from now on.",
-    "cta": "Start exploring",
-    "title1": "ALL",
-    "title2": "OPEN."
-  },
-  "premium": {
-    "lockedTitle": "Premium Feature",
-    "lockedSubtitle": "Unlock this feature with Spendia Premium.",
-    "upgradeButton": "View plans",
-    "bannerSubtitle": "Ten modules that read your month",
-    "bannerTitle": "Go Premium"
-  },
-  "upgrade": {
-    "badge": "PREMIUM",
-    "title1": "TEN MODULES",
-    "title2": "FOR ONE COFFEE.",
-    "planMonthly": "MONTHLY",
-    "planMonthlyPer": "per month",
-    "planAnnual": "YEARLY",
-    "planAnnualPer": "{{amount}} per month",
-    "planAnnualSave": "−33%",
-    "modulesTitle": "WHAT LIGHTS UP",
-    "sampleNote": "Your data · some examples",
-    "ctaButton": "Activate Premium",
-    "ctaNote": "In-app payment, available in a few days",
-    "mod": {
-      "ia": "YOUR MONTH IN A SENTENCE",
-      "iaText": "You'll close the month in deficit if you keep spending on Cards at this pace.",
-      "iaChip": "−$1.7M at close",
-      "trend": "TREND · 6 MONTHS",
-      "analysis": "MONTH ANALYSIS",
-      "savings": "Savings rate",
-      "savingsDelta": "▲ 6 pts",
-      "vsLast": "Vs. last month",
-      "vsLastDelta": "at this point in the month",
-      "topCat": "Top category",
-      "topCatValue": "Cards",
-      "topCatDelta": "$4.3M · 48%",
-      "streak": "Savings streak",
-      "streakValue": "3 months",
-      "streakDelta": "Keep it up",
-      "cats": "SPENDING BY CATEGORY",
-      "catsTotal": "TOTAL",
-      "cat1": "Cards",
-      "cat2": "Groceries",
-      "cat3": "Transport",
-      "cat4": "Other",
-      "proj": "END-OF-MONTH PROJECTION",
-      "projOf": "of {{amount}} · at your current pace",
-      "projNow": "AT {{pct}}%",
-      "projEnd": "PROJECTED {{pct}}%",
-      "goals": "ACTIVE GOALS · {{count}}",
-      "goal1": "Trip to Cartagena",
-      "goal2": "Emergency fund",
-      "fx": "EXCHANGE RATES · LIVE",
-      "report": "FRIEND REPORT",
-      "reportOwe": "THEY OWE YOU",
-      "reportNote": "Image or PDF to share",
-      "groups": "GROUP EXPENSES",
-      "groupName": "Cartagena",
-      "groupNote": "4 people · 11 expenses",
-      "perso": "FULL PERSONALIZATION",
-      "persoNote": "18 palettes + yours · 13 backgrounds · 6 charts"
-    },
-    "ctaSoon": "We're wiring up in-app payments. You'll be able to activate it right here very soon."
   },
   "updateRequired": {
     "title": "Update required",
@@ -2256,11 +2183,6 @@
       "body": "Tell us how much you're paid and in which currency. Every day we'll tell you what it's worth in pesos, without leaving the app.",
       "cta": "Add income"
     },
-    "locked": {
-      "title": "Income in another currency",
-      "body": "Convert your salary to pesos at the day's official rate and see how much it moves. Available with premium.",
-      "cta": "See plans"
-    },
     "sheet": {
       "newTitle": "New income",
       "editTitle": "Edit income",
@@ -2301,11 +2223,6 @@
   "salarySim": {
     "title": "Salary simulator",
     "pageDesc": "With this salary, how does your month look?",
-    "locked": {
-      "title": "Salary simulator",
-      "body": "Enter your salary, subtract your real fixed expenses and split what's left between savings and free spending. Available with premium.",
-      "cta": "See plans"
-    },
     "month": {
       "current": "This month",
       "past": "Closed month",

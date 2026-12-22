@@ -441,7 +441,9 @@
       "terms": "Termini e condizioni",
       "version": "Versione"
     },
-    "pageDesc": "Personalizza la tua esperienza su Spendia"
+    "pageDesc": "Personalizza la tua esperienza su Spendia",
+    "darkMode": "Modalità scura",
+    "lightMode": "Modalità chiara"
   },
   "addTransaction": {
     "title": "Nuova transazione",
@@ -1164,9 +1166,6 @@
     "movementCount_other": "{{count}} movimenti"
   },
   "tools": {
-    "accessCount": "{{n}} con Premium",
-    "accessCta": "Sbloccare",
-    "accessTitle": "Ti mancano strumenti",
     "budgetCard": {
       "title": "Budget mensile",
       "description": "Imposta limiti di spesa per categoria e mantieni il controllo"
@@ -1190,7 +1189,6 @@
     "groupPlan": "Pianificare",
     "groupShare": "Condividere",
     "groupUnderstand": "Capire",
-    "lockedHint": "Si sblocca con Premium",
     "metricBudget": "{{n}} limiti · {{amount}}",
     "metricBudgetEmpty": "Imposta il primo limite",
     "metricCategories": "{{n}} categorie",
@@ -1255,9 +1253,6 @@
     "gaugeThreshold": "Mi sento comodo fino a",
     "headerFee": "Rata/mese",
     "headerPrice": "Prezzo",
-    "impactLockedBody": "Incrocia questa rata con le tue entrate, le rate già in corso e il tuo budget.",
-    "impactLockedTitle": "Ti sta nel mese?",
-    "impactUnlock": "Guarda con Premium",
     "installmentSingle": "pagamento unico",
     "installmentsLabel": "Rate",
     "installmentsPlural": "rate",
@@ -1502,74 +1497,6 @@
     "title": "Account sospeso",
     "subtitle": "Il tuo account è stato temporaneamente sospeso. Contatta il supporto se pensi sia un errore.",
     "contact": "Contatta il supporto"
-  },
-  "premiumWelcome": {
-    "badge": "PREMIUM ATTIVO",
-    "subtitle": "Dieci nuovi moduli, attivi da ora.",
-    "cta": "Inizia a esplorare",
-    "title1": "TUTTO",
-    "title2": "APERTO."
-  },
-  "premium": {
-    "lockedTitle": "Funzione Premium",
-    "lockedSubtitle": "Sblocca questa funzione con Spendia Premium.",
-    "upgradeButton": "Vedi piani",
-    "bannerSubtitle": "Dieci moduli che leggono il tuo mese",
-    "bannerTitle": "Passa a Premium"
-  },
-  "upgrade": {
-    "badge": "PREMIUM",
-    "title1": "DIECI MODULI",
-    "title2": "PER UN CAFFÈ.",
-    "planMonthly": "MENSILE",
-    "planMonthlyPer": "al mese",
-    "planAnnual": "ANNUALE",
-    "planAnnualPer": "{{amount}} al mese",
-    "planAnnualSave": "−33%",
-    "modulesTitle": "COSA SI ACCENDE",
-    "sampleNote": "I tuoi dati · alcuni esempi",
-    "ctaButton": "Attiva Premium",
-    "ctaNote": "Pagamento in app, disponibile tra pochi giorni",
-    "mod": {
-      "ia": "IL TUO MESE IN UNA FRASE",
-      "iaText": "Chiuderai il mese in deficit se mantieni questo ritmo di spesa su Carte.",
-      "iaChip": "−$1,7M alla chiusura",
-      "trend": "ANDAMENTO · 6 MESI",
-      "analysis": "ANALISI DEL MESE",
-      "savings": "Tasso di risparmio",
-      "savingsDelta": "▲ 6 pt",
-      "vsLast": "Vs. mese scorso",
-      "vsLastDelta": "a questo punto del mese",
-      "topCat": "Categoria top",
-      "topCatValue": "Carte",
-      "topCatDelta": "$4,3M · 48%",
-      "streak": "Serie di risparmio",
-      "streakValue": "3 mesi",
-      "streakDelta": "Continua così",
-      "cats": "SPESE PER CATEGORIA",
-      "catsTotal": "TOTALE",
-      "cat1": "Carte",
-      "cat2": "Spesa",
-      "cat3": "Trasporti",
-      "cat4": "Altre",
-      "proj": "PROIEZIONE DI FINE MESE",
-      "projOf": "di {{amount}} · al tuo ritmo attuale",
-      "projNow": "SEI AL {{pct}}%",
-      "projEnd": "PREVISTO {{pct}}%",
-      "goals": "OBIETTIVI ATTIVI · {{count}}",
-      "goal1": "Viaggio a Cartagena",
-      "goal2": "Fondo d'emergenza",
-      "fx": "TASSI DI CAMBIO · IN DIRETTA",
-      "report": "REPORT CON AMICO",
-      "reportOwe": "TI DEVONO",
-      "reportNote": "Immagine o PDF da condividere",
-      "groups": "SPESE DI GRUPPO",
-      "groupName": "Cartagena",
-      "groupNote": "4 persone · 11 spese",
-      "perso": "PERSONALIZZAZIONE COMPLETA",
-      "persoNote": "18 palette + le tue · 13 sfondi · 6 grafici"
-    },
-    "ctaSoon": "Stiamo collegando i pagamenti nell'app. Molto presto potrai attivarlo da qui."
   },
   "updateRequired": {
     "title": "Aggiornamento richiesto",
@@ -2256,11 +2183,6 @@
       "body": "Dicci quanto ricevi e in quale valuta. Ogni giorno ti diciamo quanto vale in pesos, senza uscire dall'app.",
       "cta": "Aggiungi entrata"
     },
-    "locked": {
-      "title": "Entrate in un'altra valuta",
-      "body": "Converti il tuo stipendio in pesos al tasso ufficiale del giorno e guarda quanto si muove. Disponibile con premium.",
-      "cta": "Vedi i piani"
-    },
     "sheet": {
       "newTitle": "Nuova entrata",
       "editTitle": "Modifica entrata",
@@ -2301,11 +2223,6 @@
   "salarySim": {
     "title": "Simulatore di stipendio",
     "pageDesc": "Con questo stipendio, come ti va il mese?",
-    "locked": {
-      "title": "Simulatore di stipendio",
-      "body": "Inserisci lo stipendio, sottrai le tue spese fisse reali e dividi ciò che resta tra risparmio e spesa libera. Disponibile con premium.",
-      "cta": "Vedi i piani"
-    },
     "month": {
       "current": "Mese corrente",
       "past": "Mese chiuso",
