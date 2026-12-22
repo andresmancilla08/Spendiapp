@@ -573,8 +573,12 @@ export default function ProfileScreen() {
       secondaryLabel: t('common.cancel'),
       onPrimary: () => {
         closeDialog();
-        // Este dispositivo deja de recibir avisos de una cuenta que ya no está abierta en él.
-        disablePushOnThisDevice(uid).catch(() => {}).finally(() => signOut());
+        // Este dispositivo deja de recibir avisos de una cuenta que ya no está abierta
+        // en él. Sin red eso no termina nunca: a los 3 s se cierra la sesión igual.
+        Promise.race([
+          disablePushOnThisDevice(uid).catch(() => {}),
+          new Promise((r) => setTimeout(r, 3000)),
+        ]).finally(() => signOut());
       },
       onSecondary: closeDialog,
     });

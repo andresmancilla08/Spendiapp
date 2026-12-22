@@ -179,7 +179,7 @@ function NotifRow({ notif, showRequestActions, requestAccepted, busy, onOpen, on
   const x = useRef(new Animated.Value(0)).current;
   const deleteRef = useRef(onDelete);
   deleteRef.current = onDelete;
-  const pan = useRef(PanResponder.create({
+  const pan = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_e, g) => IS_NATIVE && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
     onPanResponderMove: (_e, g) => x.setValue(Math.min(0, g.dx)),
     onPanResponderRelease: (_e, g) => {
@@ -190,7 +190,7 @@ function NotifRow({ notif, showRequestActions, requestAccepted, busy, onOpen, on
       }
     },
     onPanResponderTerminate: () => { Animated.timing(x, { toValue: 0, duration: 150, useNativeDriver: true }).start(); },
-  })).current;
+  }), [x]);
 
   return (
     <View style={styles.swipeWrap}>
