@@ -1,42 +1,42 @@
 # Publicar Firebase sin computador
 
 El workflow **Publicar Firebase** (`.github/workflows/firebase-deploy.yml`) publica en
-`spendiapp-159e7` las reglas de Firestore y las Cloud Functions, y puede correr el script
-del PIN 123456. Solo corre a mano y solo desde `main`.
+`spendiapp-159e7` las reglas de Firestore y las Cloud Functions, deja lista la app web de
+Firebase para los avisos push y corre el script del PIN 123456.
+
+Corre solo cuando llega a `main` un cambio en `firestore.rules`, `functions/`,
+`firebase.json`, `ops/` o el propio workflow. Nunca corre en un PR. También se puede
+correr a mano en Actions › **Publicar Firebase** › **Run workflow**.
 
 Entra a Google sin llaves (Workload Identity Federation): no hay ninguna clave de cuenta
-de servicio guardada en GitHub. Google acepta el token de la corrida solo si viene de
+de servicio en GitHub. Google acepta el token de la corrida solo si viene de
 `andresmancilla08/Spendiapp` en `main`.
 
-## Configuración de una sola vez (desde el iPhone)
+## Qué hace en cada corrida
+1. Publica reglas y funciones. Borra las funciones que ya no están en el código
+   (`--force`, solo funciones: índices y Storage no se tocan).
+2. Busca la app web «Spendia Web» en Firebase, la crea si no existe y guarda su `appId`
+   en `config/firebase-web-app.json` con un commit a `main`. La web la usa para los
+   avisos push. Ese commit es la señal de que la publicación terminó bien.
+3. Corre `scripts/rotate-default-pins.js`. En modo `auto` protege las cuentas con el PIN
+   123456 solo si spendia.co ya tiene la web nueva; si no, solo las cuenta.
 
+Para volver a correrlo sin tocar código, cambia `ops/firebase-deploy-trigger` en `main`.
+
+## Configuración de una sola vez (desde el iPhone)
 1. Abre https://shell.cloud.google.com/?show=terminal con la cuenta de Google dueña del
    proyecto. Si pregunta, toca **Autorizar**.
 2. Pega:
    ```
    curl -fsSL https://raw.githubusercontent.com/andresmancilla08/Spendiapp/main/scripts/ci/setup-github-deploy.sh | bash
    ```
-   Al final imprime una línea que empieza con `GCP_WIF_PROVIDER=projects/…`.
-3. Abre https://github.com/andresmancilla08/Spendiapp/settings/variables/actions/new
-   - **Name:** `GCP_WIF_PROVIDER`
-   - **Value:** lo que va después del `=` en esa línea.
-   - Toca **Add variable**.
+3. Cuando muestre un código de 8 letras, abre https://github.com/login/device, pega el
+   código y toca **Authorize**.
 
-## Cada vez que haya que publicar
+El script crea la cuenta de servicio y el acceso sin llaves, guarda la variable
+`GCP_WIF_PROVIDER` en el repo y arranca el workflow.
 
-1. Abre https://github.com/andresmancilla08/Spendiapp/actions/workflows/firebase-deploy.yml
-2. Toca **Run workflow**, deja la rama en `main` y elige:
-   - **Qué publicar:** `reglas y funciones`.
-   - **Borrar funciones viejas:** márcalo solo si una función salió del código. En la
-     v2.77.0 es `detectPremiumTampering`, que reemplaza `guardUserSensitiveFields`.
-   - **Script del PIN:** `no correr`, `solo contar` o `proteger`. «proteger» solo cuando
-     la web nueva ya esté en spendia.co, porque las cuentas protegidas entran con
-     «¿Olvidaste tu PIN?» y el código de 6 dígitos.
-3. Toca **Run workflow**.
-
-## Orden para la v2.77.0
-
-1. Workflow: `reglas y funciones`, borrar funciones viejas marcado, script `solo contar`.
-2. Web 2.77.0 a spendia.co (la app y las funciones tienen que salir juntas: el código de
-   recuperación pasó de 4 a 6 dígitos).
-3. Workflow: `nada`, script `proteger`.
+## Clave de avisos (VAPID)
+No hace falta. Sin `EXPO_PUBLIC_FCM_VAPID_KEY`, el SDK de Firebase usa la clave pública
+por defecto de FCM y el servidor envía con el Admin SDK. Si algún día se quiere una clave
+propia, basta con ponerla en esa variable de Vercel.
