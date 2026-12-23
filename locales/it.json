@@ -1073,9 +1073,9 @@
     "title": "Cosa c’è di nuovo?",
     "subtitle": "Ecco cosa è cambiato in Spendia.",
     "dismiss": "Ho capito",
-    "movementCard": {
-      "title": "Vedi il nome completo di ogni movimento",
-      "item1": "Il nome ora sta in alto, su tutta la larghezza della card e fino a 3 righe, nello storico e nella home"
+    "newLogo": {
+      "title": "Spendia ha un nuovo logo",
+      "item1": "Una S a nastro nei colori dell’app, dal ciano al lime: i soldi che entrano e quelli che escono."
     }
   },
   "incomeClaim": {

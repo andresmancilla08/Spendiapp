@@ -1073,9 +1073,9 @@
     "title": "What’s new?",
     "subtitle": "Here’s what changed in Spendia.",
     "dismiss": "Got it",
-    "movementCard": {
-      "title": "See the full name of every transaction",
-      "item1": "The name now sits on top, across the whole card and up to 3 lines, in History and on Home"
+    "newLogo": {
+      "title": "Spendia has a new logo",
+      "item1": "A ribbon S in the app’s own colors, from cyan to lime: the money that comes in and the money that goes out."
     }
   },
   "incomeClaim": {
