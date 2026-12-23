@@ -13,7 +13,7 @@ import { useExpenseGroups } from '../../hooks/useExpenseGroups';
  * El dato vivo de cada tesela de Herramientas.
  *
  * Cada métrica es su PROPIO componente a propósito. La regla de coste dice que
- * una herramienta bloqueada por premium, pausada por bandera o ausente por
+ * una herramienta pausada por bandera o ausente por
  * plataforma no debe suscribirse a nada; con un solo componente y un `if`
  * dentro no se puede, porque los hooks no son condicionales. Montando o no el
  * subcomponente, sí.

@@ -10,15 +10,12 @@ import { useTheme } from '../context/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import { Fonts } from '../config/fonts';
 import { useBreakpoint } from '../hooks/useBreakpoint';
-import { useAuthStore } from '../store/authStore';
 import { useTabBarShrink } from '../hooks/useTabBarShrink';
-import PremiumTabBar from './PremiumTabBar';
 
 
 const TAB_CONFIG: Record<string, {
   icon: AppIconName;
   iconActive: AppIconName;
-  premiumOnly?: boolean;
 }> = {
   index:   { icon: 'home-outline',   iconActive: 'home' },
   history: { icon: 'time-outline',   iconActive: 'time' },
@@ -47,26 +44,18 @@ export const TAB_BAR_SPACE = BAR_HEIGHT + 8 + 16;
 const SPRING_IN  = { damping: 20, stiffness: 380, mass: 0.9, useNativeDriver: Platform.OS !== 'web' } as const;
 const SPRING_OUT = { damping: 20, stiffness: 380, mass: 0.9, useNativeDriver: Platform.OS !== 'web' } as const;
 
-export default function AppTabBar(props: BottomTabBarProps) {
-  const { isPremium } = useAuthStore();
-  if (isPremium) return <PremiumTabBar {...props} />;
-  return <FreeTabBar {...props} />;
-}
-
-function FreeTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+export default function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isMobile, isDesktop } = useBreakpoint();
-  const { isPremium } = useAuthStore();
 
   // El ancho de la píldora se anima en px, así que hay que medir el hueco.
   const [slotWidth, setSlotWidth] = useState(0);
   const { barHeight, barWidth, barScale, labelOpacity, labelHeight } = useTabBarShrink(BAR_HEIGHT, slotWidth);
 
   const allTabRoutes = state.routes.filter(r => TAB_CONFIG[r.name]);
-  // Budget is premium-only: hidden for free users
-  const visibleRoutes = allTabRoutes.filter(r => !(TAB_CONFIG[r.name]?.premiumOnly && !isPremium));
+  const visibleRoutes = allTabRoutes;
 
   const activeInAll = allTabRoutes.findIndex(r => r.name === state.routes[state.index].name);
   const effectiveAllIdx = activeInAll === -1 ? 0 : activeInAll;
@@ -172,13 +161,6 @@ function FreeTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                   />
                 </Animated.View>
 
-                {/* Premium star badge (budget tab, premium users) */}
-                {config.premiumOnly && isPremium && (
-                  <View style={[styles.cornerBadge, styles.premiumBadge]}>
-                    <AppIcon name="star" size={7} color="#F59E0B" />
-                  </View>
-                )}
-
               </View>
 
               <Animated.Text
@@ -241,21 +223,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.45,
     shadowRadius: 10,
     elevation: 6,
-  },
-  cornerBadge: {
-    position: 'absolute',
-    top: 0,
-    right: 2,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  premiumBadge: {
-    backgroundColor: 'rgba(245,158,11,0.18)',
-    borderColor: 'rgba(245,158,11,0.5)',
   },
   label: {
     fontSize: 10,

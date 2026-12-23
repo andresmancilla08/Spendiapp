@@ -12,7 +12,6 @@ import {
 } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
 import { auth, functions } from '../config/firebase';
-import { markPinV2 } from './useUserProfile';
 
 export interface AuthUser {
   uid: string;
@@ -59,22 +58,6 @@ export async function changePin(currentPin: string, newPin: string): Promise<voi
   const credential = EmailAuthProvider.credential(user.email, currentPin);
   await reauthenticateWithCredential(user, credential);
   await updatePassword(user, newPin);
-}
-
-/**
- * Sustituye el PIN por defecto de la migración por uno propio y marca la cuenta
- * como migrada. No pide el PIN actual: el usuario acaba de entrar con él y el
- * gate no le deja hacer otra cosa.
- *
- * `pinV2` es la única señal de que el PIN es suyo; sin ella el gate le vuelve a
- * pedir uno en el siguiente arranque. Por eso se escribe DESPUÉS de que la
- * contraseña haya cambiado de verdad.
- */
-export async function setOwnPin(newPin: string): Promise<void> {
-  const user = auth.currentUser;
-  if (!user || !user.email) throw new Error('No hay sesión activa');
-  await updatePassword(user, newPin);
-  await markPinV2(user.uid);
 }
 
 export async function sendPinResetEmail(email: string): Promise<void> {

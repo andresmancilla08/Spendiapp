@@ -1,3 +1,4 @@
+import { aiHeaders } from './authHeaders';
 // Captura una foto de recibo (web PWA), la comprime en canvas (sin dependencias)
 // y la envía a api/ocr.js para extraer los campos. Solo web — en nativo -> cancelled.
 // La imagen se procesa en memoria y no se guarda en ningún lado.
@@ -86,7 +87,7 @@ export async function scanReceipt(): Promise<ScanResult> {
     if (!base64) return { status: 'failed' };
     const r = await fetch(OCR_URL, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: await aiHeaders(),
       body: JSON.stringify({ image: base64, mimeType }),
     });
     if (r.status === 429) return { status: 'quota' };

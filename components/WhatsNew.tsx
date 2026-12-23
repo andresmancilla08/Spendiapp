@@ -45,6 +45,18 @@ interface Feature {
 // que nadie lee.
 const APP_FEATURES: Feature[] = [
   {
+    icon: 'gift-outline',
+    colorKey: 'primary',
+    titleKey: 'whatsNew.free.title',
+    items: ['whatsNew.free.item1'],
+  },
+  {
+    icon: 'shield-checkmark-outline',
+    colorKey: 'success',
+    titleKey: 'whatsNew.security.title',
+    items: ['whatsNew.security.item1', 'whatsNew.security.item2'],
+  },
+  {
     icon: 'sparkles-outline',
     colorKey: 'primary',
     titleKey: 'whatsNew.newLogo.title',

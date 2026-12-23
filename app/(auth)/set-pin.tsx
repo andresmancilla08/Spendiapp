@@ -1,67 +1,55 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  KeyboardAvoidingView,
-  Platform,
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { scrollFadeMask } from '../../components/ScrollFadeEdges';
-import { isPinComplete, PIN_LENGTH, DEFAULT_MIGRATION_PIN } from '../../constants/pin';
+import { PIN_LENGTH } from '../../constants/pin';
 import ScreenTransition from '../../components/ScreenTransition';
 import ScreenBackground from '../../components/ScreenBackground';
-import PinInput from '../../components/PinInput';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext';
 import { Fonts } from '../../config/fonts';
 import AppIcon from '../../components/AppIcon';
-import { setOwnPin, signOut } from '../../hooks/useAuth';
-import { useToast } from '../../context/ToastContext';
+import { sendOtpEmail, signOut } from '../../hooks/useAuth';
+import { useAuthStore } from '../../store/authStore';
 
 /**
- * Creación obligatoria del PIN propio tras la migración a 6 dígitos.
+ * Cuentas que siguen con el PIN temporal de la migración a 6 dígitos.
  *
- * No lleva AppHeader ni forma de saltarla: quien llega aquí entró con el PIN
- * por defecto, que es público. Lo único que se ofrece es cerrar sesión.
+ * Antes aquí se elegía el PIN nuevo sin más: quien conociera el correo de alguien
+ * entraba con el PIN temporal (público) y se quedaba con la cuenta. Ahora hay que
+ * probar que el correo es tuyo: se manda el código y se sigue por el mismo flujo
+ * de «¿Olvidaste tu PIN?», que es el único que marca el PIN como propio.
+ *
+ * No lleva AppHeader ni forma de saltarla. Lo único que se ofrece es cerrar sesión.
  */
 export default function SetPinScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { showToast } = useToast();
+  const email = useAuthStore((s) => s.user?.email ?? '');
 
-  const [pin, setPin] = useState('');
-  const [confirmPin, setConfirmPin] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const matchStatus = useMemo<'idle' | 'match' | 'mismatch'>(() => {
-    if (!isPinComplete(confirmPin)) return 'idle';
-    return pin === confirmPin ? 'match' : 'mismatch';
-  }, [pin, confirmPin]);
-
-  // Dejar el PIN por defecto sería no haber hecho nada: es público.
-  const isDefaultPin = pin === DEFAULT_MIGRATION_PIN;
-  const canSave = isPinComplete(pin) && matchStatus === 'match' && !isDefaultPin && !loading;
-
-  const handleSave = async () => {
-    if (!canSave) return;
+  const handleSend = async () => {
+    if (!email || loading) return;
     setLoading(true);
     setError(null);
     try {
-      await setOwnPin(pin);
-      showToast(t('setPin.success'), 'success');
-      router.replace('/(tabs)/');
-    } catch (e: any) {
-      // Firebase exige un login reciente para cambiar la contraseña. Si la
-      // sesión venía de días atrás, hay que volver a entrar.
-      setError(e?.code === 'auth/requires-recent-login'
-        ? t('setPin.errors.staleSession')
-        : t('setPin.errors.generic'));
+      await sendOtpEmail(email.trim().toLowerCase());
+      router.replace({
+        pathname: '/(auth)/forgot-pin-otp',
+        params: { email: email.trim().toLowerCase(), sent: '1' },
+      });
+    } catch {
+      setError(t('setPin.errors.generic'));
       setLoading(false);
     }
   };
@@ -75,83 +63,45 @@ export default function SetPinScreen() {
     <ScreenTransition>
       <SafeAreaView style={styles.safe}>
         <ScreenBackground>
-          <KeyboardAvoidingView
-            style={styles.kav}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          <ScrollView
+            style={scrollFadeMask(0, 0)}
+            contentContainerStyle={styles.scroll}
+            showsVerticalScrollIndicator={false}
           >
-            <ScrollView
-              style={scrollFadeMask(0, 0)}
-              contentContainerStyle={styles.scroll}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-            >
-              <View style={[styles.iconCircle, { backgroundColor: colors.primaryLight }]}>
-                <AppIcon name="lock-closed-outline" size={28} color={colors.primary} />
-              </View>
+            <View style={[styles.iconCircle, { backgroundColor: colors.primaryLight }]}>
+              <AppIcon name="lock-closed-outline" size={28} color={colors.primary} />
+            </View>
 
-              <Text style={[styles.title, { color: colors.textPrimary }]}>
-                {t('setPin.title')}
+            <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
+              {t('setPin.title')}
+            </Text>
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+              {t('setPin.subtitle', { email, count: PIN_LENGTH })}
+            </Text>
+
+            {!!error && (
+              <Text style={[styles.hint, { color: colors.error }]} accessibilityLiveRegion="polite">
+                {error}
               </Text>
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                {t('setPin.subtitle', { count: PIN_LENGTH })}
-              </Text>
+            )}
+          </ScrollView>
 
-              <View style={styles.section}>
-                <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
-                  {t('setPin.newLabel')}
-                </Text>
-                <PinInput
-                  value={pin}
-                  onChange={(v) => { setPin(v); setConfirmPin(''); setError(null); }}
-                  error={isDefaultPin}
-                />
-                {isDefaultPin && (
-                  <Text style={[styles.hint, { color: colors.error }]}>
-                    {t('setPin.errors.sameAsDefault')}
-                  </Text>
-                )}
-              </View>
-
-              <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-              <View style={[styles.section, { opacity: isPinComplete(pin) ? 1 : 0.45 }]}>
-                <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
-                  {t('setPin.confirmLabel')}
-                </Text>
-                <PinInput
-                  value={confirmPin}
-                  onChange={(v) => { setConfirmPin(v); setError(null); }}
-                  error={matchStatus === 'mismatch'}
-                />
-                {matchStatus === 'mismatch' && (
-                  <Text style={[styles.hint, { color: colors.error }]}>
-                    {t('setPin.errors.mismatch')}
-                  </Text>
-                )}
-              </View>
-
-              {!!error && (
-                <Text style={[styles.hint, { color: colors.error }]}>{error}</Text>
-              )}
-            </ScrollView>
-          </KeyboardAvoidingView>
-
-          {/* Fixed bottom button */}
           <View style={styles.footer}>
             <TouchableOpacity
-              style={[styles.btn, { backgroundColor: colors.primary, opacity: canSave ? 1 : 0.4 }]}
-              onPress={handleSave}
+              style={[styles.btn, { backgroundColor: colors.primary, opacity: email && !loading ? 1 : 0.4 }]}
+              onPress={handleSend}
               activeOpacity={0.85}
-              disabled={!canSave}
+              disabled={!email || loading}
+              accessibilityRole="button"
             >
               {loading
                 ? <ActivityIndicator color={colors.onPrimary} />
                 : <Text style={[styles.btnText, { color: colors.onPrimary }]}>
-                    {t('setPin.save')}
+                    {t('setPin.send')}
                   </Text>
               }
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleSignOut} activeOpacity={0.7} style={styles.signOut}>
+            <TouchableOpacity onPress={handleSignOut} activeOpacity={0.7} style={styles.signOut} accessibilityRole="button">
               <Text style={[styles.signOutText, { color: colors.textTertiary }]}>
                 {t('setPin.signOut')}
               </Text>
@@ -165,7 +115,6 @@ export default function SetPinScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  kav: { flex: 1 },
   scroll: {
     flexGrow: 1,
     paddingHorizontal: 24,
@@ -188,11 +137,6 @@ const styles = StyleSheet.create({
     fontSize: 14, fontFamily: Fonts.regular, textAlign: 'center',
     marginTop: 8, lineHeight: 20,
   },
-  section: { alignSelf: 'stretch', marginTop: 28, alignItems: 'center' },
-  sectionLabel: {
-    fontSize: 12, fontFamily: Fonts.bold, letterSpacing: 0.6, marginBottom: 12,
-  },
-  divider: { alignSelf: 'stretch', height: 1, marginTop: 28 },
   hint: { fontSize: 12, fontFamily: Fonts.medium, textAlign: 'center', marginTop: 10 },
   footer: {
     paddingHorizontal: 24,

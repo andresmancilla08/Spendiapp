@@ -83,7 +83,7 @@
     "sendButton": "Enviar código",
     "errorEmailCheck": "Verifica tu correo e intenta de nuevo.",
     "stepsIntro": "Tres pasos y vuelves a entrar.",
-    "step1": "Te enviamos un código de 4 dígitos a ese correo.",
+    "step1": "Te enviamos un código de 6 dígitos a ese correo.",
     "step2": "Lo escribes aquí antes de 10 minutos.",
     "step3": "Eliges un PIN nuevo y listo.",
     "backToLogin": "Volver a iniciar sesión"
@@ -441,7 +441,9 @@
       "terms": "Términos y condiciones",
       "version": "Versión"
     },
-    "pageDesc": "Personaliza tu experiencia en Spendia"
+    "pageDesc": "Personaliza tu experiencia en Spendia",
+    "darkMode": "Modo oscuro",
+    "lightMode": "Modo claro"
   },
   "addTransaction": {
     "title": "Nueva transacción",
@@ -1073,6 +1075,15 @@
     "title": "¿Qué hay de nuevo?",
     "subtitle": "Esto cambió en Spendia.",
     "dismiss": "Entendido",
+    "free": {
+      "title": "Spendia ahora es gratis",
+      "item1": "Todas las funciones están disponibles para ti, sin planes ni pagos"
+    },
+    "security": {
+      "title": "Tu cuenta, más protegida",
+      "item1": "El código para recuperar el PIN ahora tiene 6 dígitos",
+      "item2": "Recuperar el PIN desde spendia.co vuelve a funcionar"
+    },
     "newLogo": {
       "title": "Spendia estrena logo",
       "item1": "Una S de cinta en los colores de la app, del cian al lima: la plata que entra y la que sale."
@@ -1164,9 +1175,6 @@
     "movementCount_other": "{{count}} movimientos"
   },
   "tools": {
-    "accessCount": "{{n}} con Premium",
-    "accessCta": "Desbloquear",
-    "accessTitle": "Te faltan herramientas",
     "budgetCard": {
       "title": "Presupuesto mensual",
       "description": "Define límites de gasto por categoría y mantén el control"
@@ -1190,7 +1198,6 @@
     "groupPlan": "Planear",
     "groupShare": "Compartir",
     "groupUnderstand": "Entender",
-    "lockedHint": "Se desbloquea con Premium",
     "metricBudget": "{{n}} límites · {{amount}}",
     "metricBudgetEmpty": "Define tu primer límite",
     "metricCategories": "{{n}} categorías",
@@ -1255,9 +1262,6 @@
     "gaugeThreshold": "Me siento cómodo hasta",
     "headerFee": "Cuota/mes",
     "headerPrice": "Precio",
-    "impactLockedBody": "Cruza esta cuota con tus ingresos, las cuotas que ya tienes andando y tu presupuesto.",
-    "impactLockedTitle": "¿Te cabe en el mes?",
-    "impactUnlock": "Ver con Premium",
     "installmentSingle": "pago único",
     "installmentsLabel": "Cuotas",
     "installmentsPlural": "cuotas",
@@ -1503,74 +1507,6 @@
     "subtitle": "Tu cuenta ha sido suspendida temporalmente. Contacta a soporte si crees que es un error.",
     "contact": "Contactar soporte"
   },
-  "premiumWelcome": {
-    "badge": "PREMIUM ACTIVO",
-    "subtitle": "Diez módulos nuevos, activos desde ahora.",
-    "cta": "Empezar a explorar",
-    "title1": "TODO",
-    "title2": "ABIERTO."
-  },
-  "premium": {
-    "lockedTitle": "Función Premium",
-    "lockedSubtitle": "Desbloquea esta función con Spendia Premium.",
-    "upgradeButton": "Ver planes",
-    "bannerSubtitle": "Diez módulos que leen tu mes",
-    "bannerTitle": "Pasa a Premium"
-  },
-  "upgrade": {
-    "badge": "PREMIUM",
-    "title1": "DIEZ MÓDULOS",
-    "title2": "POR UN CAFÉ.",
-    "planMonthly": "MENSUAL",
-    "planMonthlyPer": "al mes",
-    "planAnnual": "ANUAL",
-    "planAnnualPer": "{{amount}} al mes",
-    "planAnnualSave": "−33%",
-    "modulesTitle": "LO QUE SE ENCIENDE",
-    "sampleNote": "Con tus datos · algunos ejemplos",
-    "ctaButton": "Activar Premium",
-    "ctaNote": "Pago en la app, disponible en unos días",
-    "mod": {
-      "ia": "TU MES EN UNA FRASE",
-      "iaText": "Vas a cerrar el mes con déficit si mantienes este ritmo de gasto en Tarjetas.",
-      "iaChip": "−$1,7M al cierre",
-      "trend": "TENDENCIA · 6 MESES",
-      "analysis": "ANÁLISIS DEL MES",
-      "savings": "Tasa de ahorro",
-      "savingsDelta": "▲ 6 pts",
-      "vsLast": "Vs. mes pasado",
-      "vsLastDelta": "a esta altura del mes",
-      "topCat": "Categoría top",
-      "topCatValue": "Tarjetas",
-      "topCatDelta": "$4,3M · 48%",
-      "streak": "Racha de ahorro",
-      "streakValue": "3 meses",
-      "streakDelta": "Sigue así",
-      "cats": "GASTOS POR CATEGORÍA",
-      "catsTotal": "TOTAL",
-      "cat1": "Tarjetas",
-      "cat2": "Mercado",
-      "cat3": "Transporte",
-      "cat4": "Otras",
-      "proj": "PROYECCIÓN DE FIN DE MES",
-      "projOf": "de {{amount}} · a tu ritmo actual",
-      "projNow": "VAS EN {{pct}}%",
-      "projEnd": "PROYECTADO {{pct}}%",
-      "goals": "METAS ACTIVAS · {{count}}",
-      "goal1": "Viaje a Cartagena",
-      "goal2": "Fondo de emergencia",
-      "fx": "TIPOS DE CAMBIO · EN VIVO",
-      "report": "REPORTE CON AMIGO",
-      "reportOwe": "TE DEBEN",
-      "reportNote": "Imagen o PDF para compartir",
-      "groups": "GASTOS GRUPALES",
-      "groupName": "Cartagena",
-      "groupNote": "4 personas · 11 gastos",
-      "perso": "PERSONALIZACIÓN COMPLETA",
-      "persoNote": "18 paletas + las tuyas · 13 fondos · 6 gráficos"
-    },
-    "ctaSoon": "Estamos conectando los pagos dentro de la app. Muy pronto podrás activarlo aquí mismo."
-  },
   "updateRequired": {
     "title": "Actualización requerida",
     "subtitle": "Esta versión de Spendia ya no es compatible. Abre la app desde el navegador para actualizar.",
@@ -1706,7 +1642,7 @@
           },
           {
             "type": "li",
-            "text": "Resúmenes automáticos: cuando el usuario tiene una suscripción activa, se envían a un proveedor de inteligencia artificial cifras AGREGADAS de su mes (totales y nombres de categoría) para redactar un resumen. No se envían movimientos individuales, nombres ni datos de contacto."
+            "text": "Resúmenes automáticos: se envían a un proveedor de inteligencia artificial cifras AGREGADAS del mes del usuario (totales y nombres de categoría) para redactar un resumen. No se envían movimientos individuales, nombres ni datos de contacto."
           }
         ]
       },
@@ -1807,7 +1743,7 @@
           },
           {
             "type": "li",
-            "text": "Revisión de los cambios sensibles de la cuenta en el servidor, para que un cliente manipulado no pueda concederse funciones de pago ni permisos de administración."
+            "text": "Revisión de los cambios sensibles de la cuenta en el servidor, para que un cliente manipulado no pueda concederse permisos de administración."
           }
         ]
       },
@@ -1969,19 +1905,11 @@
         ]
       },
       {
-        "title": "5. Funciones Premium",
+        "title": "5. Servicio gratuito",
         "blocks": [
           {
             "type": "p",
-            "text": "Spendia ofrece funcionalidades adicionales bajo una modalidad de suscripción Premium. El acceso a estas funciones requiere el pago de una tarifa periódica establecida en la aplicación."
-          },
-          {
-            "type": "p",
-            "text": "La contratación del Premium está temporalmente deshabilitada mientras se habilita una pasarela de pago autorizada. Cuando esté disponible, el pago se realizará a través de dicha pasarela y el acceso Premium se activará de forma automática al confirmarse la operación. Las suscripciones contratadas a través de las tiendas de aplicaciones se rigen además por las condiciones de Apple o Google, según corresponda."
-          },
-          {
-            "type": "p",
-            "text": "Las tarifas están sujetas a cambios con previo aviso de al menos 30 días. Los períodos ya pagados no son reembolsables salvo falla técnica atribuible exclusivamente a Spendia o cuando la ley aplicable reconozca al Usuario un derecho de retracto. Spendia se reserva el derecho de modificar, suspender o discontinuar funciones Premium en cualquier momento, notificando al Usuario con al menos 15 días de anticipación."
+            "text": "Spendia es gratuita: todas sus funciones están disponibles sin costo, sin suscripciones y sin pagos dentro de la aplicación."
           }
         ]
       },
@@ -2053,7 +1981,7 @@
           },
           {
             "type": "p",
-            "text": "La responsabilidad total de Spendia frente al Usuario, por cualquier causa, no podrá exceder el monto pagado por el Usuario en los últimos tres (3) meses por concepto de suscripción Premium, o cero (0) pesos si el Usuario usa el plan gratuito. Nada en estos Términos excluye la responsabilidad que la ley no permita limitar."
+            "text": "La responsabilidad total de Spendia frente al Usuario, por cualquier causa, no podrá exceder cero (0) pesos, por tratarse de un servicio gratuito. Nada en estos Términos excluye la responsabilidad que la ley no permita limitar."
           }
         ]
       },
@@ -2196,18 +2124,12 @@
     "contrastWarning": "Con este color algún texto queda justo de contraste. Prueba a cambiar el acabado."
   },
   "setPin": {
-    "title": "Crea tu PIN",
-    "subtitle": "Ahora el PIN es de {{count}} dígitos. Elige el tuyo para seguir usando Spendia: el que tienes ahora es temporal y lo conoce cualquiera.",
-    "newLabel": "TU NUEVO PIN",
-    "confirmLabel": "REPÍTELO",
-    "save": "Guardar y continuar",
+    "title": "Confirma que el correo es tuyo",
+    "subtitle": "Por seguridad, el PIN temporal ya no sirve. Te enviamos un código a {{email}} y eliges tu PIN de {{count}} dígitos.",
+    "send": "Enviarme el código",
     "signOut": "Cerrar sesión",
-    "success": "PIN actualizado",
     "errors": {
-      "mismatch": "Los PIN no coinciden",
-      "sameAsDefault": "Ese es el PIN temporal. Elige uno tuyo.",
-      "staleSession": "Por seguridad, vuelve a entrar para cambiar el PIN.",
-      "generic": "No se pudo guardar el PIN. Inténtalo de nuevo."
+      "generic": "No se pudo enviar el código. Inténtalo de nuevo."
     }
   },
   "cardChip": {
@@ -2256,11 +2178,6 @@
       "body": "Dinos cuánto cobras y en qué moneda. Cada día te decimos lo que vale en pesos, sin que tengas que salir de la app.",
       "cta": "Agregar ingreso"
     },
-    "locked": {
-      "title": "Ingresos en otra moneda",
-      "body": "Convierte tu salario a pesos con la TRM del día, y mira cuánto sube o baja. Disponible con premium.",
-      "cta": "Ver planes"
-    },
     "sheet": {
       "newTitle": "Nuevo ingreso",
       "editTitle": "Editar ingreso",
@@ -2301,11 +2218,6 @@
   "salarySim": {
     "title": "Simulador de sueldo",
     "pageDesc": "Con este sueldo, ¿cómo te queda el mes?",
-    "locked": {
-      "title": "Simulador de sueldo",
-      "body": "Mete tu sueldo, descuenta tus fijos reales y reparte lo que sobra entre ahorro y gasto libre. Disponible con premium.",
-      "cta": "Ver planes"
-    },
     "month": {
       "current": "Mes actual",
       "past": "Mes cerrado",

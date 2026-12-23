@@ -2,7 +2,7 @@
  * Motor del simulador de compras a cuotas.
  *
  * Lógica PURA: no importa react-native, hooks ni Firestore (igual que
- * `formatMoney` y `premiumPreview`) para que su gate corra en Node:
+ * `formatMoney`) para que su gate corra en Node:
  *   npx tsx utils/simulator.test.ts
  *
  * REGLA DURA: la cuota NO se recalcula aquí. Sale de `calculateInstallments`,

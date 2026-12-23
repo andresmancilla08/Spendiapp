@@ -9,17 +9,14 @@
 // isCategoryIcon, que es lo que de verdad manda.
 
 import { generate } from './_gemini.js';
+import { guard } from './_auth.js';
 
 const MAX_CATALOG = 400; // el catálogo real ronda los 180 nombres
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    return res.status(204).end();
-  }
-  if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+  // Sesión de Spendia, límite por cuenta y CORS solo para spendia.co (ver _auth.js).
+  const uid = await guard(req, res, { perMinute: 30 });
+  if (!uid) return;
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ error: 'not_configured' });

@@ -31,6 +31,10 @@ export default async function handler(req, res) {
   // pantalla «Mi salario»). Va aparte del bloque de abajo para no cambiar en
   // nada la respuesta que ya consume `useExchangeRates`: si la serie falla, se
   // responde igual con las tasas de hoy y sin el campo `series`.
+  // Solo `days`, y solo los valores que pide la app: cualquier otro parámetro
+  // creaba una entrada nueva en la caché del CDN y una consulta a datos.gov.co.
+  const keys = Object.keys(req.query || {});
+  if (keys.some((k) => k !== 'days')) return res.status(400).json({ error: 'unexpected_params' });
   const days = clampDays(req.query?.days);
 
   // Fuentes en orden de prioridad:

@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { useAuthStore } from '../store/authStore';
 import { useEnergySaver } from './useEnergySaver';
 
 /**
- * Centraliza el "modo pro" visual: los usuarios premium reciben animaciones y
- * efectos extra; los gratuitos mantienen la UI actual. Respeta reduce-motion.
+ * Decide si la app puede mover cosas: entradas, gráficos animados, previews.
  *
- * - pro: aplica tratamientos visuales premium (gradientes, glow) — estáticos OK.
- * - animate: además habilita movimiento (entradas, sheen).
+ * - animate: hay permiso para animar.
+ * - reduceMotion: el usuario o el teléfono piden quietud.
  *
  * El movimiento se apaga por dos motivos, ninguno de los cuales exige que el
  * usuario configure nada: porque ha pedido reducir movimiento en el sistema, o
@@ -17,8 +15,7 @@ import { useEnergySaver } from './useEnergySaver';
  * apagar los efectos cuando se está quedando sin batería es hacerle a él el
  * trabajo que puede hacer la app.
  */
-export function useProMotion() {
-  const { isPremium } = useAuthStore();
+export function useMotion() {
   const [systemReduceMotion, setSystemReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -32,5 +29,5 @@ export function useProMotion() {
 
   const energySaver = useEnergySaver();
   const reduceMotion = systemReduceMotion || energySaver;
-  return { pro: isPremium, animate: isPremium && !reduceMotion, reduceMotion };
+  return { animate: !reduceMotion, reduceMotion };
 }

@@ -59,7 +59,7 @@ import { accentInk } from '../../utils/contrast';
 import { applyHistoryFilters, activeFilterCount, type HistoryFilters, type SheetFilterKey } from '../../utils/historyFilters';
 import HistoryFilterSheet from '../../components/history/HistoryFilterSheet';
 import { effectiveAmount, groupAmount } from '../../utils/sharedCalc';
-import CategoryBars, { CategorySegment } from '../../components/premium/CategoryBars';
+import CategoryBars, { CategorySegment } from '../../components/insights/CategoryBars';
 import { categoryLabel } from '../../constants/categories';
 import { categoryColor } from '../../constants/categoryColors';
 import type { Category } from '../../types/category';
@@ -409,7 +409,7 @@ function TransactionRow({ item, isLast, onPress, onLongPress, cardsMap, onToggle
 export default function HistoryScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { user, isPremium } = useAuthStore();
+  const { user } = useAuthStore();
   const { categories } = useCategories(user?.uid ?? '');
   const customCatMap = useMemo(() => Object.fromEntries(categories.map(c => [c.id, c])), [categories]);
   const { cards } = useCards(user?.uid ?? '');
@@ -499,7 +499,7 @@ export default function HistoryScreen() {
     refreshKey
   );
 
-  // Premium: desglose de gastos por categoría del mes (para el resumen).
+  // Desglose de gastos por categoría del mes (para el resumen).
   const donutSegments: CategorySegment[] = useMemo(() => {
     const byCat: Record<string, number> = {};
     transactions.forEach((tx) => {
@@ -862,7 +862,7 @@ export default function HistoryScreen() {
                 </TouchableOpacity>
               </View>
 
-              {isPremium && donutSegments.length > 0 && totalExpenses > 0 && (
+              {donutSegments.length > 0 && totalExpenses > 0 && (
                 <>
                   <View style={[styles.summaryDivider, { backgroundColor: colors.border }]} />
                   <View style={styles.summaryCatSection}>
@@ -886,12 +886,8 @@ export default function HistoryScreen() {
                 </>
               )}
 
-              {isPremium && (
-                <>
-                  <View style={[styles.summaryDivider, { backgroundColor: colors.border }]} />
-                  <ExchangeRateChips style={styles.summaryExchangeChips} />
-                </>
-              )}
+              <View style={[styles.summaryDivider, { backgroundColor: colors.border }]} />
+              <ExchangeRateChips style={styles.summaryExchangeChips} />
             </Animated.View>
           )}
         </View>

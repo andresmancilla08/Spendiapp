@@ -42,7 +42,6 @@ interface Props {
   photoUrl?: string | null;
   avatarError: boolean;
   onAvatarError: () => void;
-  isPremium: boolean;
   /** NotificationBell ya trae su propia lógica de no leídas; se inyecta tal cual. */
   bell?: ReactNode;
   /** % del presupuesto usado, o `null` si no hay ingresos y gastos con los que calcularlo. */
@@ -66,7 +65,6 @@ export default function HomeHeader({
   photoUrl,
   avatarError,
   onAvatarError,
-  isPremium,
   bell,
   percent,
   percentColor,
@@ -197,12 +195,6 @@ export default function HomeHeader({
     );
   };
 
-  const premiumDot = isPremium ? (
-    <View style={[styles.premiumDot, { backgroundColor: colors.warning, borderColor: colors.background }]}>
-      <AppIcon name="star" size={7} color="#FFF" />
-    </View>
-  ) : null;
-
   return (
     <View style={[styles.root, { height: HOME_HEADER_HEIGHT }]}>
       {/* Al abrir */}
@@ -220,7 +212,6 @@ export default function HomeHeader({
           <View style={styles.avatarHit}>
             <View>
               {ringAvatar(56)}
-              {premiumDot}
             </View>
           </View>
           <View style={styles.texts}>
@@ -257,9 +248,6 @@ export default function HomeHeader({
           >
             <View>
               {ringAvatar(40)}
-              {isPremium && (
-                <View style={[styles.premiumDotSm, { backgroundColor: colors.warning, borderColor: colors.surface }]} />
-              )}
             </View>
             <Text style={[styles.compactName, { color: colors.textPrimary }]} numberOfLines={1}>
               {firstName}
@@ -291,15 +279,6 @@ const styles = StyleSheet.create({
   avatarHit: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
   avatarInRing: { borderWidth: 2, borderRadius: 999 },
   avatarFallback: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
-  premiumDot: {
-    position: 'absolute', bottom: 2, right: 2,
-    width: 15, height: 15, borderRadius: 8, borderWidth: 2,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  premiumDotSm: {
-    position: 'absolute', bottom: 0, right: 0,
-    width: 11, height: 11, borderRadius: 6, borderWidth: 1.5,
-  },
   texts: { flex: 1, minWidth: 0 },
   // Avatar + saludo son un solo destino táctil hacia el perfil.
   identityHit: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },

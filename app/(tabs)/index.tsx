@@ -15,7 +15,7 @@ import AppIcon from '../../components/AppIcon';
 import { useTxRelation, TxRelationLine } from '../../components/TxRelation';
 import TxMiniTile from '../../components/TxMiniTile';
 import HomeHeader, { HOME_HEADER_HEIGHT } from '../../components/HomeHeader';
-import { useProMotion } from '../../hooks/useProMotion';
+import { useMotion } from '../../hooks/useMotion';
 import { effectiveAmount, groupAmount } from '../../utils/sharedCalc';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -30,14 +30,12 @@ import { useTransactions } from '../../hooks/useTransactions';
 import { useCards } from '../../hooks/useCards';
 import { Transaction } from '../../types/transaction';
 import { Skeleton, SummaryCardsSkeleton, TransactionRowSkeleton } from '../../components/Skeleton';
-import ProReveal from '../../components/ProReveal';
-import ProCardFx from '../../components/ProCardFx';
 import { useMonthlyTrend } from '../../hooks/useMonthlyTrend';
 import { dailyCumulativeBalance } from '../../utils/dailyBalance';
-import InsightsGrid, { InsightItem } from '../../components/premium/InsightsGrid';
-import InsightBanner from '../../components/premium/InsightBanner';
+import InsightsGrid, { InsightItem } from '../../components/insights/InsightsGrid';
+import InsightBanner from '../../components/insights/InsightBanner';
 import { useAiInsight, type InsightInput } from '../../hooks/useAiInsight';
-import CategoryBars, { CategorySegment } from '../../components/premium/CategoryBars';
+import CategoryBars, { CategorySegment } from '../../components/insights/CategoryBars';
 import { useHistoryStore } from '../../store/historyStore';
 import { Fonts } from '../../config/fonts';
 import PwaInstallBanner from '../../components/PwaInstallBanner';
@@ -192,8 +190,8 @@ function ProSectionHeader({ label, right }: { label: string; right?: ReactNode }
 }
 
 export default function HomeScreen() {
-  const { user, isPremium } = useAuthStore();
-  const { reduceMotion } = useProMotion();
+  const { user } = useAuthStore();
+  const { reduceMotion } = useMotion();
   const insets = useSafeAreaInsets();
   const scrollY = useRef(new Animated.Value(0)).current;
   const { categories } = useCategories(user?.uid ?? '');
@@ -280,9 +278,9 @@ export default function HomeScreen() {
     if (!loading) setRefreshing(false);
   }, [loading]);
 
-  // Premium: serie de 6 meses (tendencia + comparación con mes anterior).
+  // Serie de 6 meses (tendencia + comparación con mes anterior).
   const dayCutoffForTrend = isCurrentMonth ? now.getDate() : new Date(year, month + 1, 0).getDate();
-  const { data: trend, prevMonthToDateExpenses } = useMonthlyTrend(user?.uid ?? '', year, month, 6, isPremium, dayCutoffForTrend);
+  const { data: trend, prevMonthToDateExpenses } = useMonthlyTrend(user?.uid ?? '', year, month, 6, true, dayCutoffForTrend);
 
   // El gráfico de la tarjeta es del MES QUE SE ESTÁ VIENDO, día a día: saldo
   // acumulado que termina exactamente en la cifra de Balance de encima. Antes
@@ -364,7 +362,7 @@ export default function HomeScreen() {
     : pillPercent >= 60 ? 'alert-circle' as const
     : 'trending-down' as const;
 
-  // ===== Premium: flujo neto, insights, breakdown por categoría, tendencia =====
+  // ===== Flujo neto, insights, breakdown por categoría, tendencia =====
   const prevBucket = trend.length >= 2 ? trend[trend.length - 2] : null;
   const pctChange = (cur: number, prev: number) => (prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null);
   const compactCurrency = (n: number) => {
@@ -377,11 +375,11 @@ export default function HomeScreen() {
     ? { incomePct: pctChange(totalIncome, prevBucket.income), expensePct: pctChange(totalExpenses, prevBucket.expenses) }
     : undefined;
 
-  // Subtítulo premium con historia de datos (comparación de gasto vs mes anterior).
-  let premiumSubtitle: string | null = null;
-  if (isPremium && isCurrentMonth && prevBucket && prevBucket.expenses > 0) {
+  // Subtítulo con historia de datos (comparación de gasto vs mes anterior).
+  let trendSubtitle: string | null = null;
+  if (isCurrentMonth && prevBucket && prevBucket.expenses > 0) {
     const pct = Math.round(((totalExpenses - prevBucket.expenses) / prevBucket.expenses) * 100);
-    premiumSubtitle = pct <= -3 ? t('home.pro.subtitleBelow', { pct: Math.abs(pct) })
+    trendSubtitle = pct <= -3 ? t('home.pro.subtitleBelow', { pct: Math.abs(pct) })
       : pct >= 3 ? t('home.pro.subtitleAbove', { pct })
       : t('home.pro.subtitleOnPar');
   }
@@ -421,9 +419,9 @@ export default function HomeScreen() {
   }
 
   useEffect(() => {
-    // Lo gobierna reduce-motion del sistema (vía useProMotion): quien pide una
+    // Lo gobierna reduce-motion del sistema (vía useMotion): quien pide una
     // app quieta no quiere una celebración animada.
-    if (!isPremium || reduceMotion || !user?.uid || loading) return;
+    if (reduceMotion || !user?.uid || loading) return;
     const storageKey = `@spendiapp_streak_seen_${user.uid}`;
     AsyncStorage.getItem(storageKey).then((stored) => {
       const seen = stored ? parseInt(stored, 10) : 0;
@@ -433,7 +431,7 @@ export default function HomeScreen() {
       }
     }).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [savingsStreak, isPremium, reduceMotion, user?.uid, loading]);
+  }, [savingsStreak, reduceMotion, user?.uid, loading]);
 
   const insights: InsightItem[] = [
     {
@@ -488,7 +486,7 @@ export default function HomeScreen() {
       .map((s) => ({ label: s.label, amount: s.amount })),
   };
   const aiInsight = useAiInsight({
-    enabled: isPremium && isCurrentMonth,
+    enabled: isCurrentMonth,
     uid: user?.uid,
     year,
     month,
@@ -512,14 +510,13 @@ export default function HomeScreen() {
         photoUrl={photoUrl}
         avatarError={avatarError}
         onAvatarError={() => setAvatarError(true)}
-        isPremium={isPremium}
         bell={user?.uid && flags.notificationsEnabled ? <NotificationBell uid={user.uid} /> : undefined}
         percent={pillVisible ? pillPercent : null}
         percentColor={pillColor}
         daysLeft={isCurrentMonth ? Math.max(0, daysInMonth - now.getDate()) : null}
         monthShort={(MONTHS[month] ?? '').slice(0, 3)}
         fallbackContext={
-          premiumSubtitle
+          trendSubtitle
             ?? (subtitleKey
               ? t(subtitleKey)
               : t('home.subtitleSpentToday', { amount: formatCurrency(todaySpent) }))
@@ -563,12 +560,10 @@ export default function HomeScreen() {
         {Platform.OS === 'web' && !loading && !refreshing && <PwaInstallBanner />}
 
         {/* Balance card — siempre visible para mantener el selector de mes fijo */}
-        <ProReveal index={1}>
         <BalanceCard
-          pro={isPremium}
-          netFlow={isPremium ? netFlow : undefined}
-          sparkline={isPremium ? dailyBalance : undefined}
-          trendSeries={isPremium ? trend.map((b) => b.balance) : undefined}
+          netFlow={netFlow}
+          sparkline={dailyBalance}
+          trendSeries={trend.map((b) => b.balance)}
           detailsToggleLabel={t('home.pro.detailsToggle')}
           loading={loading || refreshing}
           displayBalance={displayBalance}
@@ -583,8 +578,8 @@ export default function HomeScreen() {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             toggleHidden();
           }}
-          footer={isPremium ? <ExchangeRateChips /> : undefined}
-          monthNav={isPremium ? {
+          footer={<ExchangeRateChips />}
+          monthNav={{
             year,
             month,
             months: MONTHS,
@@ -595,9 +590,8 @@ export default function HomeScreen() {
               setYear(y);
               setMonth(m);
             },
-          } : undefined}
+          }}
         />
-        </ProReveal>
 
         {loading || refreshing ? (
           <>
@@ -617,20 +611,20 @@ export default function HomeScreen() {
           </>
         ) : (
           <>
-            {isPremium ? (
+            {!error && (
               <>
                 {/* Insights del mes */}
-                <ProReveal index={2}>
+                <View>
                   <InsightBanner kicker={t('home.pro.monthInPhrase')} sentence={aiInsight?.sentence ?? insightBanner.sentence} chip={aiInsight?.chip ?? insightBanner.chip} />
                   <View style={{ height: 14 }} />
                   <ProSectionHeader label={t('home.pro.sectionInsights')} />
                   <InsightsGrid items={insights} />
                   {confettiTrigger > 0 && <ConfettiBurst trigger={confettiTrigger} />}
-                </ProReveal>
+                </View>
 
                 {/* Gastos por categoría */}
                 {hasCategoryData && (
-                  <ProReveal index={3}>
+                  <View>
                     <ProSectionHeader
                       label={t('home.pro.sectionByCategory')}
                       right={
@@ -644,42 +638,17 @@ export default function HomeScreen() {
                       }
                     />
                     <View style={[styles.proCard, { backgroundColor: colors.surface, borderColor: isDark ? colors.primary + '20' : colors.border }]}>
-                      <ProCardFx intensity="subtle" trigger={`${year}-${month}`} />
                       <CategoryBars
                         segments={donutSegments}
                         total={totalExpenses}
                         formatCurrency={formatCurrency}
                       />
                     </View>
-                  </ProReveal>
+                  </View>
                 )}
 
                 {/* La tendencia de 6 meses ahora vive como sparkline en el hero */}
               </>
-            ) : error ? null : (
-              <ProReveal index={2}>
-                <View style={styles.summaryRow}>
-                  <View style={[styles.summaryCard, { backgroundColor: colors.surfaceElevated, borderColor: colors.primary + '28' }]}>
-                    <View style={[styles.summaryIconCircle, { backgroundColor: colors.primary }]}>
-                      <AppIcon name="arrow-down" size={24} color={colors.onPrimary} />
-                    </View>
-                    <Text style={[styles.summaryCardLabel, { color: colors.textTertiary }]}>{t('home.incomeLabel')}</Text>
-                    <Text style={[styles.summaryCardValue, { color: hidden ? colors.textTertiary : colors.primary, letterSpacing: hidden ? 3 : undefined }]}>
-                      {hidden ? '••••••' : formatCurrency(totalIncome)}
-                    </Text>
-                  </View>
-
-                  <View style={[styles.summaryCard, { backgroundColor: colors.surfaceElevated, borderColor: colors.expense + '28' }]}>
-                    <View style={[styles.summaryIconCircle, { backgroundColor: colors.expenseLight }]}>
-                      <AppIcon name="arrow-up" size={24} color={colors.expense} />
-                    </View>
-                    <Text style={[styles.summaryCardLabel, { color: colors.textTertiary }]}>{t('home.expensesLabel')}</Text>
-                    <Text style={[styles.summaryCardValue, { color: hidden ? colors.textTertiary : colors.expense, letterSpacing: hidden ? 3 : undefined }]}>
-                      {hidden ? '••••••' : formatCurrency(totalExpenses)}
-                    </Text>
-                  </View>
-                </View>
-              </ProReveal>
             )}
 
             {/* Banner sin tarjetas */}
@@ -706,7 +675,7 @@ export default function HomeScreen() {
             )}
 
             {/* Recent activity */}
-            <ProReveal index={5}>
+            <View>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t('home.recentActivity')}</Text>
               <TouchableOpacity onPress={() => router.push('/(tabs)/history')} activeOpacity={0.7} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
@@ -731,7 +700,7 @@ export default function HomeScreen() {
                 ))}
               </View>
             )}
-            </ProReveal>
+            </View>
           </>
         )}
       </Animated.ScrollView>
@@ -771,30 +740,9 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 20, paddingBottom: LIST_BOTTOM_SPACE, width: '100%', maxWidth: 768, alignSelf: 'center' },
 
 
-  // Summary
   // Ritmo vertical del scroll: el aire lo pone SIEMPRE el marginTop del bloque
   // siguiente (los márgenes no colapsan en RN). Así ningún bloque queda pegado
   // al anterior cuando el de en medio no se renderiza (p.ej. sin categorías).
-  summaryRow: { flexDirection: 'row', gap: 12 },
-  summaryCard: {
-    flex: 1,
-    borderRadius: 24,
-    borderWidth: 1.5,
-    paddingVertical: 28,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    gap: 10,
-  },
-  summaryIconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  summaryCardLabel: { fontSize: 11, fontFamily: Fonts.bold, textAlign: 'center' },
-  summaryCardValue: { fontSize: 22, fontFamily: Fonts.bold, textAlign: 'center' },
 
   // Section
   sectionHeader: {
@@ -807,7 +755,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, fontFamily: Fonts.bold },
   sectionLink: { fontSize: 13, fontFamily: Fonts.semiBold },
 
-  // Premium sections
+  // Secciones de resumen
   proSecRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24, marginBottom: 12 },
   proSecRowBetween: { justifyContent: 'space-between' },
   proSecLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },

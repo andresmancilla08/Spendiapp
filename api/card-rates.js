@@ -57,6 +57,12 @@ export default async function handler(req, res) {
   // Un día en el CDN: el dato de origen cambia como mucho una vez al mes.
   res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800');
 
+  // La app nunca manda parámetros: con `?x=algo` distinto en cada llamada se
+  // saltaba la caché del CDN y cada petición consultaba datos.gov.co.
+  if (req.query && Object.keys(req.query).length > 0) {
+    return res.status(400).json({ error: 'unexpected_params' });
+  }
+
   try {
     const corte = await latestCorte();
     const rows = await ratesForCorte(corte);
@@ -93,7 +99,9 @@ export default async function handler(req, res) {
   } catch (err) {
     // Sin dato es mejor que con dato inventado: la app cae a «—» y a la tasa
     // que el usuario haya guardado a mano.
-    res.status(502).json({ error: String((err && err.message) || err) });
+    // El detalle va al log, no al cliente.
+    console.error('[card-rates]', (err && err.message) || err);
+    res.status(502).json({ error: 'source_failed' });
   }
 }
 

@@ -18,12 +18,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { goBack } from '../utils/nav';
-import { router } from 'expo-router';
 import { useAuthStore } from '../store/authStore';
 import { useTheme } from '../context/ThemeContext';
 import { mixHex, readableTint } from '../utils/contrast';
 import { inkOnFill } from '../utils/detailInk';
-import { usePremium } from '../hooks/usePremium';
 import { useFxRates } from '../hooks/useFxRates';
 import { useFxIncome } from '../hooks/useFxIncome';
 import { useToast } from '../context/ToastContext';
@@ -126,7 +124,6 @@ export default function FxIncomeScreen() {
   const { showToast } = useToast();
   const user = useAuthStore((s) => s.user);
   const uid = user?.uid ?? '';
-  const { isPremium, loading: premiumLoading } = usePremium();
 
   const { rates, prevRates, rows, loading: ratesLoading, error: ratesError, stale, updatedAt, retry } = useFxRates();
   const { incomes, loading: incomesLoading, busy, canAdd, add, update, remove } = useFxIncome(uid);
@@ -178,10 +175,10 @@ export default function FxIncomeScreen() {
   const dayLabel = (iso: string) =>
     new Date(`${iso}T12:00:00`).toLocaleDateString(localeFor(), { day: 'numeric', month: 'short' });
 
-  const loading = premiumLoading || ratesLoading || incomesLoading;
-  // En vacío y en bloqueado el CTA ya vive dentro de su tarjeta; el footer solo
-  // aparece cuando hay lista que scrollear.
-  const hasFooter = !loading && isPremium && incomes.length > 0;
+  const loading = ratesLoading || incomesLoading;
+  // En vacío el CTA ya vive dentro de su tarjeta; el footer solo aparece cuando
+  // hay lista que scrollear.
+  const hasFooter = !loading && incomes.length > 0;
 
   const openNew = () => { setEditing(null); setSheetVisible(true); };
   const openEdit = (income: FxIncome) => { setEditing(income); setSheetVisible(true); };
@@ -248,15 +245,6 @@ export default function FxIncomeScreen() {
                 <Skeleton width="100%" height={148} borderRadius={22} />
                 <Skeleton width="100%" height={56} borderRadius={16} style={styles.loadingGap} />
                 <Skeleton width="100%" height={72} borderRadius={16} style={styles.loadingGap} />
-              </View>
-            ) : !isPremium ? (
-              <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <View style={[styles.lockIcon, { backgroundColor: colors.primary + '18' }]}>
-                  <AppIcon name="lock-closed-outline" size={22} color={colors.primary} />
-                </View>
-                <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{t('fxIncome.locked.title')}</Text>
-                <Text style={[styles.cardBody, { color: colors.textSecondary }]}>{t('fxIncome.locked.body')}</Text>
-                <AppButton label={t('fxIncome.locked.cta')} onPress={() => router.push('/upgrade' as never)} style={styles.cardCta} />
               </View>
             ) : incomes.length === 0 ? (
               <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>

@@ -1,8 +1,9 @@
 import {
   doc, getDoc, setDoc, updateDoc, query, collection, where, getDocs, limit,
-  serverTimestamp, deleteDoc, arrayUnion, addDoc, Timestamp,
+  serverTimestamp,
 } from 'firebase/firestore';
-import { db } from '../config/firebase';
+import { db, functions } from '../config/firebase';
+import { httpsCallable } from 'firebase/functions';
 import { UserProfile, PublicProfile } from '../types/friend';
 import { generateUserName } from '../utils/generateUserName';
 
@@ -59,45 +60,14 @@ export async function createUserProfile(
   if (email) claimExternalLinks(email, uid).catch(() => {});
 }
 
-async function claimExternalLinks(email: string, uid: string): Promise<void> {
-  const linkRef = doc(db, 'pendingExternalLinks', email);
-  const snap = await getDoc(linkRef);
-  if (!snap.exists()) return;
-
-  const data = snap.data() as {
-    email: string;
-    links: Array<{ ownerUid: string; sharedId: string; displayName: string; description: string }>;
-  };
-
-  for (const link of data.links) {
-    // Agregar UID real a participantUids del gasto compartido
-    await updateDoc(doc(db, 'sharedTransactions', link.sharedId), {
-      participantUids: arrayUnion(uid),
-    });
-    // Notificar al dueño del gasto. `fromUserId` es obligatorio: la regla de
-    // Firestore exige que coincida con el uid del llamante. No crítico: si falla
-    // seguimos limpiando el link para no reprocesarlo en cada login.
-    try {
-      await addDoc(collection(db, 'notifications'), {
-        toUserId: link.ownerUid,
-        type: 'external_participant_joined',
-        data: {
-          fromUserId: uid,
-          participantUid: uid,
-          participantDisplayName: link.displayName,
-          sharedId: link.sharedId,
-          description: link.description,
-        },
-        read: false,
-        createdAt: Timestamp.fromDate(new Date()),
-      });
-    } catch {
-      // notificación no crítica
-    }
-  }
-
-  // Limpiar el pendingLink — ya fue reclamado
-  await deleteDoc(linkRef);
+/**
+ * Suma esta cuenta a los gastos compartidos a los que la invitaron por correo
+ * antes de registrarse. Lo hace el servidor (`claimExternalLinks`): desde el
+ * cliente las reglas no dejan tocar un gasto ajeno, y con razón. El correo sale
+ * del token de la sesión, no de un parámetro.
+ */
+async function claimExternalLinks(_email: string, _uid: string): Promise<void> {
+  await httpsCallable(functions, 'claimExternalLinks')({});
 }
 
 async function generateUniqueUserName(name: string): Promise<string> {
@@ -164,7 +134,7 @@ export async function updateSalarySim(
   await updateDoc(doc(db, 'users', uid), { salarySim: scenario });
 }
 
-/** Sincroniza las preferencias de personalización premium con la cuenta. */
+/** Sincroniza las preferencias de personalización con la cuenta. */
 export async function updateUserPersonalization(
   uid: string,
   prefs: NonNullable<UserProfile['personalization']>,
@@ -175,15 +145,6 @@ export async function updateUserPersonalization(
 /** Marca si el usuario ya vio la pantalla de novedades. */
 export async function setWhatsNewSeen(uid: string, version: string): Promise<void> {
   await updateDoc(doc(db, 'users', uid), { whatsNewSeen: version });
-}
-
-/**
- * Marca que el usuario ya creó su PIN de 6 dígitos. Mientras esto sea falso, el
- * gate de `app/_layout.tsx` no le deja entrar a la app: sigue con el PIN por
- * defecto de la migración.
- */
-export async function markPinV2(uid: string): Promise<void> {
-  await updateDoc(doc(db, 'users', uid), { pinV2: true, pinSetAt: serverTimestamp() });
 }
 
 /** ¿Ya creó su propio PIN de 6 dígitos? Ante cualquier fallo de lectura se

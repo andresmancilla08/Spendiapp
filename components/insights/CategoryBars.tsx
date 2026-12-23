@@ -19,7 +19,7 @@ interface Props {
 
 /**
  * Desglose de gastos por categoría en barras horizontales. Escala de 1 a N
- * categorías sin verse mal (a diferencia del donut, feo con una sola). Premium.
+ * categorías sin verse mal (a diferencia del donut, feo con una sola).
  */
 export default function CategoryBars({ segments, total, formatCurrency, countLabel }: Props) {
   const { colors } = useTheme();

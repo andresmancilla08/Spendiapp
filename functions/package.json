@@ -5,7 +5,7 @@
     "deploy": "npm run build && firebase deploy --only functions"
   },
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "lib/index.js",
   "dependencies": {
@@ -14,7 +14,7 @@
     "resend": "^6.12.2"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
+    "@types/node": "^22.0.0",
     "typescript": "^5.3.3"
   },
   "private": true,

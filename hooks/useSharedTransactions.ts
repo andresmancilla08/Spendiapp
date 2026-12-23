@@ -5,12 +5,12 @@ import {
   Timestamp,
   addDoc,
   getDoc,
-  setDoc,
   updateDoc,
   arrayUnion,
   deleteDoc,
 } from 'firebase/firestore';
-import { db } from '../config/firebase';
+import { db, functions } from '../config/firebase';
+import { httpsCallable } from 'firebase/functions';
 import type { SharedParticipant, MirrorRef, SharedTransaction } from '../types/sharedTransaction';
 import type { TransactionType } from '../types/transaction';
 import { calcSharedAmount } from '../utils/sharedCalc';
@@ -172,23 +172,19 @@ export function useSharedTransactions() {
 
     await batch.commit();
 
-    // Registrar pendingExternalLinks para futura vinculación (fuera del batch — no crítico)
-    for (const ext of externalParticipants) {
-      await setDoc(
-        doc(db, 'pendingExternalLinks', ext.email!),
-        {
-          email: ext.email,
-          links: arrayUnion({
-            ownerUid,
-            sharedId,
-            displayName: ext.displayName,
-            percentage: ext.percentage,
-            description: baseDoc.description,
-            createdAt: Timestamp.fromDate(new Date()),
-          }),
-        },
-        { merge: true },
-      );
+    // Registrar a los invitados por correo para cuando creen su cuenta. Lo hace el
+    // servidor (las reglas no dejan escribir el correo de otra persona). No es
+    // crítico: el gasto ya quedó guardado, y un fallo aquí ya no corta las
+    // notificaciones de abajo ni hace creer que el gasto no se guardó.
+    if (externalParticipants.length > 0) {
+      try {
+        await httpsCallable(functions, 'registerExternalInvites')({
+          sharedId,
+          description: baseDoc.description,
+        });
+      } catch (err) {
+        console.warn('[shared] no se pudieron registrar los invitados externos', err);
+      }
     }
 
     // Enviar notificaciones a participantes no-owner con cuenta (fuera del batch — no crítico)

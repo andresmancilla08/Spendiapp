@@ -34,7 +34,8 @@ import { useToast } from '../../context/ToastContext';
 const RESEND_COOLDOWN = 60;
 
 export default function ForgotPinOtpScreen() {
-  const { email: emailParam } = useLocalSearchParams<{ email?: string }>();
+  // `sent=1`: el código ya salió (lo mandó la pantalla del PIN temporal).
+  const { email: emailParam, sent } = useLocalSearchParams<{ email?: string; sent?: string }>();
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const tk = authTokens(colors, isDark);
@@ -43,7 +44,7 @@ export default function ForgotPinOtpScreen() {
 
   const [email, setEmail] = useState(emailParam || '');
   const [emailFocused, setEmailFocused] = useState(false);
-  const [phase, setPhase] = useState<'email' | 'otp'>('email');
+  const [phase, setPhase] = useState<'email' | 'otp'>(sent === '1' && emailParam ? 'otp' : 'email');
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +59,12 @@ export default function ForgotPinOtpScreen() {
   const isOtpComplete = isPinComplete(otp, OTP_LENGTH);
 
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
+
+  // Llegando con el código ya enviado, el temporizador de reenvío arranca aquí.
+  useEffect(() => {
+    if (sent === '1' && emailParam) startResendTimer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const startResendTimer = useCallback(() => {
     setResendTimer(RESEND_COOLDOWN);
@@ -139,10 +146,10 @@ export default function ForgotPinOtpScreen() {
         });
       });
     } catch (e: any) {
-      const msg = e?.message || '';
-      if (msg.includes('deadline-exceeded') || msg.includes('expired')) {
+      const code = String(e?.code ?? '');
+      if (code.endsWith('deadline-exceeded')) {
         setError(t('forgotPinOtp.errorExpired'));
-      } else if (msg.includes('resource-exhausted') || msg.includes('too many')) {
+      } else if (code.endsWith('resource-exhausted')) {
         setError(t('forgotPinOtp.errorTooMany'));
       } else {
         setError(t('forgotPinOtp.errorWrong'));

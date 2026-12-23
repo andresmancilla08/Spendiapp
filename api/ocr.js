@@ -3,17 +3,14 @@
 // La imagen NO se persiste: se procesa y se descarta.
 
 import { generate, jsonFrom } from './_gemini.js';
+import { guard } from './_auth.js';
 
 const VALID = ['food', 'transport', 'health', 'entertainment', 'shopping', 'home', 'salary', 'other'];
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    return res.status(204).end();
-  }
-  if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+  // Sesión de Spendia, límite por cuenta y CORS solo para spendia.co (ver _auth.js).
+  const uid = await guard(req, res, { perMinute: 6 });
+  if (!uid) return;
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ error: 'not_configured' });
@@ -21,7 +18,10 @@ export default async function handler(req, res) {
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { return res.status(400).json({ error: 'invalid_body' }); } }
   const image = typeof body?.image === 'string' ? body.image : '';
+  // Solo imágenes: antes aceptaba cualquier tipo y se reenviaba tal cual a Gemini.
+  const OK_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
   const mimeType = typeof body?.mimeType === 'string' ? body.mimeType : 'image/jpeg';
+  if (!OK_MIME.includes(mimeType)) return res.status(415).json({ error: 'unsupported_type' });
   if (!image || image.length < 100) return res.status(400).json({ error: 'no_image' });
   if (image.length > 8_000_000) return res.status(413).json({ error: 'image_too_large' }); // ~6MB base64
 

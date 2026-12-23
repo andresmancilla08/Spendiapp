@@ -23,12 +23,9 @@ import { useAuthStore } from '../../store/authStore';
 import { mixHex, readableTint } from '../../utils/contrast';
 
 /**
- * Herramientas — agrupadas por INTENCIÓN, no por permiso.
- *
- * Antes los grupos eran «Tu dinero» y «Compartido», y el segundo estaba dentro
- * de `{isPremium && ...}`: la pantalla que debía vender el plan de pago era la
- * única que escondía lo que vende. Ahora los grupos dicen qué quiere hacer el
- * usuario —planear, entender, compartir— y lo bloqueado se DIBUJA bloqueado.
+ * Herramientas — agrupadas por INTENCIÓN: los grupos dicen qué quiere hacer el
+ * usuario —planear, entender, compartir—. Todas están abiertas a todas las
+ * cuentas; lo único que puede apagar una es su bandera (se dibuja «pausada»).
  *
  * Dos cosas que se fueron y no vuelven:
  *  · el oro `#F5A623` quemado, que peleaba contra las 32 paletas del usuario
@@ -37,7 +34,7 @@ import { mixHex, readableTint } from '../../utils/contrast';
  *    parecieran una app rota en vez de una app configurada.
  */
 
-type ToolState = 'ready' | 'locked' | 'paused';
+type ToolState = 'ready' | 'paused';
 
 interface Tool {
   key: string;
@@ -46,15 +43,14 @@ interface Tool {
   description: string;
   route: string;
   state: ToolState;
-  /** Solo se monta si la herramienta está lista: una tesela bloqueada no consulta nada. */
+  /** Solo se monta si la herramienta está lista: una tesela pausada no consulta nada. */
   metric?: ReactNode;
 }
 
 function ToolTile({ tool, colors, onPress }: { tool: Tool; colors: any; onPress: () => void }) {
   const { t } = useTranslation();
-  const locked = tool.state === 'locked';
   const paused = tool.state === 'paused';
-  const muted = locked || paused;
+  const muted = paused;
 
   return (
     <TouchableOpacity
@@ -62,7 +58,7 @@ function ToolTile({ tool, colors, onPress }: { tool: Tool; colors: any; onPress:
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={tool.title}
-      accessibilityHint={locked ? t('tools.lockedHint') : paused ? t('tools.pausedHint') : undefined}
+      accessibilityHint={paused ? t('tools.pausedHint') : undefined}
       style={[
         styles.tile,
         {
@@ -93,7 +89,7 @@ export default function ToolsScreen() {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { flags } = useFlags();
-  const { isPremium, user } = useAuthStore();
+  const { user } = useAuthStore();
   const uid = user?.uid ?? '';
   const [pausedFeature, setPausedFeature] = useState<string | null>(null);
 
@@ -103,19 +99,18 @@ export default function ToolsScreen() {
   /** `web` marca lo que se dibuja en <canvas> y no existe en nativo. */
   const isWeb = Platform.OS === 'web';
 
-  const stateOf = (enabled: boolean, premium: boolean): ToolState =>
-    premium && !isPremium ? 'locked' : enabled ? 'ready' : 'paused';
+  const stateOf = (enabled: boolean): ToolState => (enabled ? 'ready' : 'paused');
 
-  const budgetState = stateOf(flags.budgetsEnabled, true);
-  const goalsState = stateOf(flags.goalsEnabled, false);
-  const simState = stateOf(flags.simulatorEnabled, false);
+  const budgetState = stateOf(flags.budgetsEnabled);
+  const goalsState = stateOf(flags.goalsEnabled);
+  const simState = stateOf(flags.simulatorEnabled);
   const recurringState: ToolState = 'ready';
-  const fxIncomeState = stateOf(true, true);
-  const salarySimState = stateOf(true, true);
-  const catState = stateOf(flags.categoriesEnabled, false);
-  const reportState = stateOf(flags.reportsEnabled, false);
-  const friendState = stateOf(flags.friendsEnabled, true);
-  const groupState = stateOf(flags.expenseGroupsEnabled, true);
+  const fxIncomeState: ToolState = 'ready';
+  const salarySimState: ToolState = 'ready';
+  const catState = stateOf(flags.categoriesEnabled);
+  const reportState = stateOf(flags.reportsEnabled);
+  const friendState = stateOf(flags.friendsEnabled);
+  const groupState = stateOf(flags.expenseGroupsEnabled);
 
   const GROUPS: { key: string; label: string; tools: Tool[] }[] = [
     {
@@ -153,10 +148,7 @@ export default function ToolsScreen() {
     },
   ];
 
-  const lockedCount = GROUPS.flatMap((g) => g.tools).filter((x) => x.state === 'locked').length;
-
   const open = (tool: Tool) => {
-    if (tool.state === 'locked') { router.push('/upgrade' as never); return; }
     if (tool.state === 'paused') { setPausedFeature(tool.title); return; }
     router.push(tool.route as never);
   };
@@ -189,31 +181,6 @@ export default function ToolsScreen() {
               )
             ))}
 
-            {/* ── Franja de acceso ──
-                Lo bloqueado ya se ve dentro de su grupo; esto es la vía para
-                desbloquearlo, una sola vez y sin esconder nada. La barra está a
-                cero a propósito: es una cerradura, no un progreso falso. */}
-            {lockedCount > 0 && (
-              <TouchableOpacity
-                onPress={() => router.push('/upgrade' as never)}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel={t('tools.accessCta')}
-                style={[styles.access, { borderColor: colors.primary + '55', backgroundColor: colors.surface }]}
-              >
-                <View style={styles.accessTop}>
-                  <Text style={[styles.accessTitle, { color: colors.textPrimary }]}>
-                    {t('tools.accessTitle')}
-                  </Text>
-                  <Text style={[styles.accessCount, { color: colors.textTertiary }]}>
-                    {t('tools.accessCount', { n: lockedCount })}
-                  </Text>
-                </View>
-                <View style={[styles.accessBar, { backgroundColor: colors.backgroundSecondary }]}>
-                  <Text style={[styles.accessCta, { color: accessInk }]}>{t('tools.accessCta')}</Text>
-                </View>
-              </TouchableOpacity>
-            )}
           </ScrollView>
         </ScreenBackground>
       </SafeAreaView>
@@ -245,10 +212,4 @@ const styles = StyleSheet.create({
   tileTitle: { fontSize: 13.5, fontFamily: Fonts.bold, marginTop: 9 },
   tileDesc: { fontSize: 11, fontFamily: Fonts.regular, lineHeight: 15, marginTop: 3 },
 
-  access: { marginTop: 24, borderRadius: 16, borderWidth: 1, padding: 14 },
-  accessTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 },
-  accessTitle: { fontSize: 14, fontFamily: Fonts.bold },
-  accessCount: { fontSize: 9.5, fontFamily: Fonts.bold, letterSpacing: 1.1, textTransform: 'uppercase' },
-  accessBar: { height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  accessCta: { fontSize: 12, fontFamily: Fonts.bold, letterSpacing: 0.5 },
 });

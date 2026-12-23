@@ -44,7 +44,7 @@ const AnimatedPath = Animated.createAnimatedComponent(SvgPath) as React.Componen
 >;
 import { useTheme, type ChartType, type ChartAnimStyle, type ChartAccent } from '../context/ThemeContext';
 import { accentInk } from '../utils/contrast';
-import { useProMotion } from '../hooks/useProMotion';
+import { useMotion } from '../hooks/useMotion';
 import { isTrendUp } from '../utils/chartTrend';
 import { sparklinePoints } from '../utils/sparkline';
 import { Fonts } from '../config/fonts';
@@ -73,16 +73,14 @@ interface BalanceCardProps {
   footer?: ReactNode;
   monthNav?: MonthNav;
   loading?: boolean;
-  /** Tratamiento premium: layout con sparkline + detalle colapsable + elevación neutra. */
-  pro?: boolean;
-  /** Premium: variación % vs mes anterior. null = sin dato (mes anterior vacío). */
+  /** Variación % vs mes anterior. null = sin dato (mes anterior vacío). */
   netFlow?: { incomePct: number | null; expensePct: number | null };
-  /** Premium: serie de balance (6 meses) para la mini-tendencia del hero. */
+  /** Serie de balance para la mini-tendencia del hero. */
   sparkline?: number[];
   /** Balance mes a mes. NO se dibuja: solo decide el acento "dinámico", que
    *  compara este mes con el anterior. */
   trendSeries?: number[];
-  /** Premium: etiqueta del toggle de detalle (i18n). */
+  /** Etiqueta del toggle de detalle (i18n). */
   detailsToggleLabel?: string;
 }
 
@@ -488,14 +486,13 @@ export default function BalanceCard({
   footer,
   monthNav,
   loading = false,
-  pro = false,
   netFlow,
   sparkline,
   trendSeries,
   detailsToggleLabel,
 }: BalanceCardProps) {
   const { colors, isDark, chartType, chartAnimStyle, chartSpeed, chartAccent } = useTheme();
-  const { animate: motionEnabled } = useProMotion();
+  const { animate: motionEnabled } = useMotion();
   const chartDuration = chartSpeed === 'slow' ? 6500 : chartSpeed === 'normal' ? 4200 : 2600;
   // El gráfico dibuja el mes DÍA A DÍA, pero el acento "dinámico" promete
   // "verde si tu balance sube este mes, rojo si baja" — eso es mes contra mes.
@@ -528,12 +525,11 @@ export default function BalanceCard({
       useNativeDriver: Platform.OS !== 'web',
     }).start();
   }, [isSignedFamily, trendUp, signedFade]);
-  // Héroe "Aurora Ledger": el balance premium SIEMPRE vive directo sobre el
-  // fondo, sin chrome de tarjeta (como el mockup aprobado).
-  const heroBare = pro;
+  // Héroe "Aurora Ledger": el balance SIEMPRE vive directo sobre el fondo, sin
+  // chrome de tarjeta (como el mockup aprobado).
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  // Detalle colapsable (premium): contraído por defecto.
+  // Detalle colapsable: contraído por defecto.
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailH, setDetailH] = useState(0);
   const collapse = useRef(new Animated.Value(0)).current;
@@ -564,8 +560,6 @@ export default function BalanceCard({
     else monthNav.onChange(monthNav.year, monthNav.month + 1);
   };
 
-  const expenseRatio = totalIncome > 0 ? Math.min(totalExpenses / totalIncome, 1) : 0;
-  const incomeRatio = 1 - expenseRatio;
   const isPositive = displayBalance >= 0;
 
   // ===== Bloques reutilizables =====
@@ -732,177 +726,105 @@ export default function BalanceCard({
   );
 
   const card = (
-    <View
-      style={[
-        styles.card,
-        heroBare && styles.heroBare,
-        {
-          backgroundColor: heroBare ? 'transparent' : colors.surfaceElevated,
-          borderColor: heroBare ? 'transparent' : pro ? (isDark ? colors.primary + '22' : colors.border) : colors.primary + '2E',
-          ...(!heroBare && Platform.OS !== 'web' && {
-            shadowColor: pro ? (isDark ? '#000000' : '#10282E') : (isDark ? colors.primary : '#000000'),
-            shadowOffset: { width: 0, height: pro ? 16 : 4 },
-            shadowOpacity: pro ? (isDark ? 0.5 : 0.16) : (isDark ? 0.40 : 0.07),
-            shadowRadius: pro ? (isDark ? 34 : 26) : (isDark ? 24 : 8),
-            elevation: pro ? 14 : (isDark ? 12 : 4),
-          }),
-          ...(!heroBare && Platform.OS === 'web' && {
-            boxShadow: pro
-              ? (isDark ? '0 18px 36px -16px rgba(0,0,0,0.6)' : '0 16px 30px -14px rgba(16,40,46,0.20)')
-              : (isDark ? `0 8px 32px 0 ${colors.primary}38` : '0 4px 12px 0 rgba(0,0,0,0.08)'),
-          } as any),
-        },
-      ]}
-    >
-      {!heroBare && (
-        <>
-          <View
-            style={[styles.innerHighlight, { borderColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.55)' }]}
-            pointerEvents="none"
-          />
-          <View style={[styles.accentBlob, { backgroundColor: isDark ? colors.primary + '18' : colors.primaryLight }]} pointerEvents="none" />
-          <View style={[styles.accentBlobSecondary, { backgroundColor: isDark ? colors.primary + '10' : colors.primaryLight }]} pointerEvents="none" />
-          <View style={[styles.topAccentBar, { backgroundColor: colors.primary }]} pointerEvents="none" />
-        </>
+    <View style={[styles.card, styles.heroBare, { backgroundColor: 'transparent', borderColor: 'transparent' }]}>
+      {/* Top: navegación de mes + ojo */}
+      {monthNav && (
+        <View style={styles.premTopRow}>
+          <View style={styles.premTopSide} />
+          <View style={styles.premMonthNavWrap}>{renderMonthNavRow(true)}</View>
+          <View style={styles.premTopSide}>{eyeBtn}</View>
+        </View>
       )}
+      {renderPicker()}
 
-      {pro ? (
-        /* ============ PREMIUM ============ */
-        <>
-          {/* Top: navegación de mes + ojo */}
-          {monthNav && (
-            <View style={styles.premTopRow}>
-              <View style={styles.premTopSide} />
-              <View style={styles.premMonthNavWrap}>{renderMonthNavRow(true)}</View>
-              <View style={styles.premTopSide}>{eyeBtn}</View>
-            </View>
-          )}
-          {renderPicker()}
+      <Text style={[styles.premLabel, { color: colors.textTertiary }]}>{balanceLabel}</Text>
+      {renderAmount(true)}
+      {renderNetFlow()}
 
-          <Text style={[styles.premLabel, { color: colors.textTertiary }]}>{balanceLabel}</Text>
-          {renderAmount(true)}
-          {renderNetFlow()}
-
-          {/* Mini-tendencia (sparkline) */}
-          {!hidden && !loading && sparkline && sparkline.length >= 2 && (
-            <View style={[styles.sparkWrap, heroBare && styles.sparkWrapHero]}>
-              {isSignedFamily ? (
-                <View style={{ width: '100%', height: 78 }}>
-                  {signedMode !== 'both' && (
-                    <View style={StyleSheet.absoluteFill}>
-                      <Sparkline
-                        values={sparkline}
-                        color={colors.primary}
-                        accent={colors.primary}
-                        height={78}
-                        animate={motionEnabled && chartAnimStyle !== 'none'}
-                        duration={chartDuration}
-                        chartType={chartType}
-                        animStyle={chartAnimStyle}
-                        renderFill={signedMode === 'line'}
-                        renderStroke={signedMode === 'fill'}
-                      />
-                    </View>
-                  )}
-                  <Animated.View style={[StyleSheet.absoluteFill, { opacity: signedFade }]}>
-                    <Sparkline
-                      values={sparkline}
-                      color={colors.success}
-                      accent={colors.success}
-                      height={78}
-                      animate={motionEnabled && chartAnimStyle !== 'none'}
-                      duration={chartDuration}
-                      chartType={chartType}
-                      animStyle={chartAnimStyle}
-                      renderFill={signedMode !== 'line'}
-                      renderStroke={signedMode !== 'fill'}
-                    />
-                  </Animated.View>
-                  <Animated.View style={[StyleSheet.absoluteFill, { opacity: signedFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
-                    <Sparkline
-                      values={sparkline}
-                      color={colors.expense}
-                      accent={colors.expense}
-                      height={78}
-                      animate={motionEnabled && chartAnimStyle !== 'none'}
-                      duration={chartDuration}
-                      chartType={chartType}
-                      animStyle={chartAnimStyle}
-                      renderFill={signedMode !== 'line'}
-                      renderStroke={signedMode !== 'fill'}
-                    />
-                  </Animated.View>
+      {/* Mini-tendencia (sparkline) */}
+      {!hidden && !loading && sparkline && sparkline.length >= 2 && (
+        <View style={[styles.sparkWrap, styles.sparkWrapHero]}>
+          {isSignedFamily ? (
+            <View style={{ width: '100%', height: 78 }}>
+              {signedMode !== 'both' && (
+                <View style={StyleSheet.absoluteFill}>
+                  <Sparkline
+                    values={sparkline}
+                    color={colors.primary}
+                    accent={colors.primary}
+                    height={78}
+                    animate={motionEnabled && chartAnimStyle !== 'none'}
+                    duration={chartDuration}
+                    chartType={chartType}
+                    animStyle={chartAnimStyle}
+                    renderFill={signedMode === 'line'}
+                    renderStroke={signedMode === 'fill'}
+                  />
                 </View>
-              ) : (
+              )}
+              <Animated.View style={[StyleSheet.absoluteFill, { opacity: signedFade }]}>
                 <Sparkline
                   values={sparkline}
-                  color={resolvedChartColor}
-                  accent={resolvedChartColor}
-                  accent2={resolvedChartColor2}
+                  color={colors.success}
+                  accent={colors.success}
                   height={78}
                   animate={motionEnabled && chartAnimStyle !== 'none'}
                   duration={chartDuration}
                   chartType={chartType}
                   animStyle={chartAnimStyle}
+                  renderFill={signedMode !== 'line'}
+                  renderStroke={signedMode !== 'fill'}
                 />
-              )}
+              </Animated.View>
+              <Animated.View style={[StyleSheet.absoluteFill, { opacity: signedFade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
+                <Sparkline
+                  values={sparkline}
+                  color={colors.expense}
+                  accent={colors.expense}
+                  height={78}
+                  animate={motionEnabled && chartAnimStyle !== 'none'}
+                  duration={chartDuration}
+                  chartType={chartType}
+                  animStyle={chartAnimStyle}
+                  renderFill={signedMode !== 'line'}
+                  renderStroke={signedMode !== 'fill'}
+                />
+              </Animated.View>
             </View>
+          ) : (
+            <Sparkline
+              values={sparkline}
+              color={resolvedChartColor}
+              accent={resolvedChartColor}
+              accent2={resolvedChartColor2}
+              height={78}
+              animate={motionEnabled && chartAnimStyle !== 'none'}
+              duration={chartDuration}
+              chartType={chartType}
+              animStyle={chartAnimStyle}
+            />
           )}
-
-          {/* Detalle colapsable: ingresos/gastos + FX */}
-          <TouchableOpacity
-            onPress={() => setDetailOpen((o) => !o)}
-            style={[styles.detailToggle, { borderTopColor: isDark ? colors.primary + '20' : colors.border }, heroBare && { borderTopWidth: 0 }]}
-            activeOpacity={0.7}
-          >
-            <Text style={[styles.detailToggleText, { color: colors.textSecondary }]}>
-              {detailsToggleLabel ?? `${incomeLabel} / ${expensesLabel}`}
-            </Text>
-            <AppIcon name={detailOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.textSecondary} style={{ marginLeft: 6 }} />
-          </TouchableOpacity>
-
-          <Animated.View style={{ height: collapse.interpolate({ inputRange: [0, 1], outputRange: [0, detailH] }), overflow: 'hidden' }}>
-            <View onLayout={(e) => { const h = e.nativeEvent.layout.height; if (h && Math.abs(h - detailH) > 1) setDetailH(h); }}>
-              {renderStats(false)}
-              {renderFooter(true)}
-            </View>
-          </Animated.View>
-        </>
-      ) : (
-        /* ============ FREE (original) ============ */
-        <>
-          <View style={styles.labelRow}>
-            <Text style={[styles.balanceLabel, { color: colors.textTertiary }]}>{balanceLabel}</Text>
-            <View style={styles.labelRowRight}>
-              <View style={[styles.healthRing, { borderColor: isPositive ? colors.success + '50' : colors.expense + '50' }]}>
-                <View style={[styles.healthDot, { backgroundColor: isPositive ? colors.success : colors.expense }]} />
-              </View>
-              {onToggleHidden && (
-                <TouchableOpacity onPress={onToggleHidden} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button" style={styles.eyeBtn}>
-                  <AppIcon name={hidden ? 'eye-off-outline' : 'eye-outline'} size={15} color={colors.textTertiary} />
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-
-          {renderAmount(false)}
-
-          {totalIncome > 0 && !hidden && !loading && (
-            <View style={styles.progressWrap}>
-              <View style={[styles.progressTrack, { backgroundColor: colors.border }]}>
-                <View style={[styles.progressIncome, { flex: incomeRatio, backgroundColor: colors.success, opacity: 0.85 }]} />
-                {expenseRatio > 0 && (
-                  <View style={[styles.progressExpense, { flex: expenseRatio, backgroundColor: colors.expense, opacity: 0.85 }]} />
-                )}
-              </View>
-              <Text style={[styles.progressLabel, { color: colors.textTertiary }]}>{Math.round(expenseRatio * 100)}%</Text>
-            </View>
-          )}
-
-          {renderStats(true)}
-          {renderFooter(true)}
-        </>
+        </View>
       )}
+
+      {/* Detalle colapsable: ingresos/gastos + FX */}
+      <TouchableOpacity
+        onPress={() => setDetailOpen((o) => !o)}
+        style={[styles.detailToggle, { borderTopColor: isDark ? colors.primary + '20' : colors.border }, { borderTopWidth: 0 }]}
+        activeOpacity={0.7}
+      >
+        <Text style={[styles.detailToggleText, { color: colors.textSecondary }]}>
+          {detailsToggleLabel ?? `${incomeLabel} / ${expensesLabel}`}
+        </Text>
+        <AppIcon name={detailOpen ? 'chevron-up' : 'chevron-down'} size={14} color={colors.textSecondary} style={{ marginLeft: 6 }} />
+      </TouchableOpacity>
+
+      <Animated.View style={{ height: collapse.interpolate({ inputRange: [0, 1], outputRange: [0, detailH] }), overflow: 'hidden' }}>
+        <View onLayout={(e) => { const h = e.nativeEvent.layout.height; if (h && Math.abs(h - detailH) > 1) setDetailH(h); }}>
+          {renderStats(false)}
+          {renderFooter(true)}
+        </View>
+      </Animated.View>
     </View>
   );
 
@@ -922,12 +844,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
-  innerHighlight: { position: 'absolute', top: 1, left: 1, right: 1, bottom: 1, borderRadius: 27, borderWidth: 1 },
-  topAccentBar: { position: 'absolute', top: 0, left: 0, right: 0, height: 3, opacity: 0.85 },
-  accentBlob: { position: 'absolute', width: 140, height: 140, borderRadius: 70, top: -50, right: -38, opacity: 0.45 },
-  accentBlobSecondary: { position: 'absolute', width: 80, height: 80, borderRadius: 40, bottom: -28, left: -22, opacity: 0.20 },
 
-  // Premium top row (month nav + eye)
+  // Fila superior (navegación de mes + ojo)
   premTopRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   premTopSide: { width: 34, alignItems: 'flex-end', justifyContent: 'center' },
   premMonthNavWrap: { flex: 1 },
@@ -949,12 +867,6 @@ const styles = StyleSheet.create({
   monthChip: { width: '23%', paddingVertical: 9, borderRadius: 12, alignItems: 'center' },
   monthChipText: { fontSize: 12, fontFamily: Fonts.semiBold },
 
-  labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 8, marginTop: 4 },
-  labelRowRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  balanceLabel: { fontSize: 11, fontFamily: Fonts.semiBold, letterSpacing: 1.2, textTransform: 'uppercase' },
-  eyeBtn: { padding: 2 },
-  healthRing: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  healthDot: { width: 6, height: 6, borderRadius: 3 },
 
   balanceAmount: { fontSize: 40, fontFamily: Fonts.extraBold, marginBottom: 16, includeFontPadding: false, minHeight: 52, textAlign: 'center' },
   balanceAmountPro: { fontSize: 44, lineHeight: 48, fontFamily: Fonts.extraBold, fontVariant: ['tabular-nums'], marginBottom: 14 },
@@ -968,11 +880,6 @@ const styles = StyleSheet.create({
   flowChip: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 20 },
   flowChipText: { fontSize: 11, fontFamily: Fonts.bold },
 
-  progressWrap: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 },
-  progressTrack: { flex: 1, height: 5, borderRadius: 3, flexDirection: 'row', overflow: 'hidden' },
-  progressIncome: { height: 5, borderRadius: 3 },
-  progressExpense: { height: 5, borderRadius: 3 },
-  progressLabel: { fontSize: 11, fontFamily: Fonts.semiBold, minWidth: 32, textAlign: 'right' },
 
   statsRow: { flexDirection: 'row', alignItems: 'center', marginHorizontal: -24, paddingHorizontal: 24, paddingVertical: 14, borderTopWidth: 1 },
   statCol: { flex: 1, gap: 5, alignItems: 'center' },

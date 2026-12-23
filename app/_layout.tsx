@@ -129,7 +129,7 @@ const PUBLIC_ROUTES = new Set(['/privacy', '/terms']);
 function AppGuard({ i18nReady, fontsLoaded }: { i18nReady: boolean; fontsLoaded: boolean }) {
   const { flags, flagsLoading } = useFlags();
   const pathname = usePathname();
-  const { user, isLoading, justRegistered, setIsPremium } = useAuthStore();
+  const { user, isLoading, justRegistered } = useAuthStore();
   const [isBlockedChecked, setIsBlockedChecked] = useState(false);
   const [userIsBlocked, setUserIsBlocked] = useState(false);
   /** Migración a PIN de 6 dígitos: mientras `pinV2` no sea true, la cuenta sigue
@@ -139,9 +139,6 @@ function AppGuard({ i18nReady, fontsLoaded }: { i18nReady: boolean; fontsLoaded:
   const [needsUpdate, setNeedsUpdate] = useState(false);
   const knownSessionVersion = useRef<number | null>(null);
   const lastNav = useRef<string | null>(null);
-  const prevIsPremiumRef = useRef<boolean | null>(null);
-  /** La bienvenida premium se muestra como mucho una vez por sesión. */
-  const welcomeShownRef = useRef(false);
 
   // Reset lastNav when user identity changes so new-session routing always fires
   useEffect(() => { lastNav.current = null; }, [user?.uid]);
@@ -162,13 +159,11 @@ function AppGuard({ i18nReady, fontsLoaded }: { i18nReady: boolean; fontsLoaded:
     return unsub;
   }, []);
 
-  // isBlocked + isPremium — onSnapshot en tiempo real: admin cambia → app reacciona instantáneamente
+  // isBlocked — onSnapshot en tiempo real: admin cambia → app reacciona instantáneamente
   useEffect(() => {
     if (!user?.uid) {
       setUserIsBlocked(false);
       setIsBlockedChecked(true);
-      setIsPremium(false);
-      prevIsPremiumRef.current = null;
       return;
     }
     setIsBlockedChecked(false);
@@ -199,36 +194,15 @@ function AppGuard({ i18nReady, fontsLoaded }: { i18nReady: boolean; fontsLoaded:
           typeof data.blockedUntil.toDate === 'function' &&
           data.blockedUntil.toDate() > now;
         setUserIsBlocked(blockedByFlag || blockedByTime);
-        setNeedsPin(data.pinV2 !== true);
+        // Solo las cuentas que la migración marcó con `pinV2: false`. Una cuenta
+        // nueva no trae el campo y ya eligió su PIN al registrarse: antes también
+        // caía aquí y tenía que crear el PIN dos veces.
+        setNeedsPin(data.pinV2 === false);
         setIsBlockedChecked(true);
-        // Premium: activo si isPremium === true y (sin expiración o expiración futura)
-        const premiumActive = !!data.isPremium && (
-          !data.premiumExpiry ||
-          (typeof data.premiumExpiry.toDate === 'function' && data.premiumExpiry.toDate() > now)
-        );
-        const prevWasPremium = prevIsPremiumRef.current;
-        prevIsPremiumRef.current = premiumActive;
-        setIsPremium(premiumActive);
-        // Bienvenida solo en la transición free→premium, y SOLO UNA VEZ por
-        // sesión. Sin el candado, cada snapshot que repitiera la transición
-        // apilaba otra copia de la pantalla: pasa en cuanto algo reescribe
-        // isPremium en bucle (p. ej. detectPremiumTampering revirtiendo una
-        // baja hecha a mano). Se veía parpadear y acababa en
-        // "Maximum update depth exceeded".
-        if (
-          prevWasPremium === false &&
-          premiumActive &&
-          !data.premiumWelcomeSeen &&
-          !welcomeShownRef.current
-        ) {
-          welcomeShownRef.current = true;
-          router.push('/premium-welcome' as Parameters<typeof router.push>[0]);
-        }
       },
       () => {
         // Error de red o permiso: no se sabe nada nuevo del usuario. Se desbloquea
-        // la pantalla, pero NO se degrada el premium — un usuario de pago sin
-        // cobertura perdía sus funciones sin explicación.
+        // la pantalla y se sigue con lo que ya se sabía.
         setUserIsBlocked(false);
         setIsBlockedChecked(true);
       }
@@ -289,6 +263,9 @@ function AppGuard({ i18nReady, fontsLoaded }: { i18nReady: boolean; fontsLoaded:
       // 3. PIN por defecto de la migración: no se entra a ningún sitio hasta
       //    tener uno propio. Va después de "bloqueado" y antes que todo lo demás.
       if (needsPin) {
+        // Se deja pasar al flujo del código por correo, que es el que confirma
+        // que la cuenta es suya y le pone el PIN nuevo.
+        if (pathname === '/forgot-pin-otp' || pathname === '/forgot-pin-reset') return;
         navigate('/(auth)/set-pin');
         return;
       }
@@ -337,7 +314,9 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    initI18n().then(() => setI18nReady(true));
+    // Si la carga de idiomas falla, la app no se queda para siempre en el splash:
+    // i18next sigue con el idioma de respaldo.
+    initI18n().catch((err) => console.warn('[i18n] init falló', err)).finally(() => setI18nReady(true));
   }, []);
 
   useEffect(() => {

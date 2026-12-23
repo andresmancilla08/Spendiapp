@@ -3,7 +3,7 @@ import * as admin from 'firebase-admin';
 import { randomInt, createHash, timingSafeEqual } from 'crypto';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
-import { onDocumentCreated, onDocumentUpdated, onDocumentWritten } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { defineSecret } from 'firebase-functions/params';
 import { Resend } from 'resend';
 import { getPaletteColors } from './paletteColors';
@@ -14,8 +14,25 @@ admin.initializeApp();
 const db = admin.firestore();
 const resendApiKey = defineSecret('RESEND_API_KEY');
 
+// 6 dígitos: con 4 había solo 9.000 combinaciones y un atacante que conociera el
+// correo podía adivinarlo en horas reenviando el código.
 function generateOtp(): string {
-  return randomInt(1000, 10000).toString();
+  return randomInt(100000, 1000000).toString();
+}
+
+/** Intentos fallidos por código antes de invalidarlo. */
+const OTP_MAX_ATTEMPTS = 5;
+/** Fallos acumulados por cuenta en 24 h (sobrevive a los reenvíos). */
+const OTP_MAX_FAILS_PER_DAY = 10;
+/** Envíos de código por cuenta en 24 h. */
+const OTP_MAX_SENDS_PER_DAY = 5;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const GENERIC_OTP_ERROR = 'Código inválido o expirado';
+
+/** Ventana diaria: reinicia el contador si pasaron más de 24 h. */
+function dayWindow(startMs: number | undefined, count: number | undefined, nowMs: number) {
+  if (!startMs || nowMs - startMs >= DAY_MS) return { startMs: nowMs, count: 0 };
+  return { startMs, count: count ?? 0 };
 }
 
 // [B-3] El código del correo NO se guarda en claro: `pin_resets` es invisible para
@@ -27,9 +44,7 @@ function hashOtp(uid: string, otp: string): string {
 }
 
 function otpMatches(uid: string, otp: string, data: admin.firestore.DocumentData): boolean {
-  // ponytail: la rama `data.otp` es compatibilidad con las solicitudes en vuelo al
-  // desplegar esto. Caduca sola en 10 min; se puede borrar en el siguiente release.
-  if (typeof data.otpHash !== 'string') return data.otp === otp;
+  if (typeof data.otpHash !== 'string' || typeof otp !== 'string') return false;
   const a = Buffer.from(data.otpHash, 'hex');
   const b = Buffer.from(hashOtp(uid, otp), 'hex');
   return a.length === b.length && timingSafeEqual(a, b);
@@ -62,24 +77,36 @@ export const sendPinResetOtp = onCall({ secrets: [resendApiKey] }, async (reques
 
   // [M-4] Rate limit: mín. 60s entre envíos por cuenta para evitar
   // email bombing / abuso de cuota de Resend.
+  // Además, tope diario de envíos y los fallos del día se arrastran al código
+  // nuevo: antes cada reenvío ponía los intentos a cero.
+  const nowMs = Date.now();
   const existing = await db.collection('pin_resets').doc(uid).get();
-  if (existing.exists) {
-    const prev = existing.data()!;
+  const prev = existing.exists ? existing.data()! : undefined;
+  if (prev) {
     const last = (prev.createdAt as admin.firestore.Timestamp | undefined)?.toMillis() ?? 0;
-    if (Date.now() - last < 60 * 1000) {
+    if (nowMs - last < 60 * 1000) {
       // Respuesta genérica: no revelar que hay una solicitud activa.
       return { success: true, message: 'Si el email está registrado con PIN, recibirás un código.' };
     }
   }
+  const sends = dayWindow(
+    (prev?.sendWindowStart as admin.firestore.Timestamp | undefined)?.toMillis(),
+    prev?.sendsInWindow as number | undefined,
+    nowMs,
+  );
+  if (sends.count >= OTP_MAX_SENDS_PER_DAY) {
+    return { success: true, message: 'Si el email está registrado con PIN, recibirás un código.' };
+  }
+  const fails = dayWindow(
+    (prev?.failWindowStart as admin.firestore.Timestamp | undefined)?.toMillis(),
+    prev?.failsInWindow as number | undefined,
+    nowMs,
+  );
 
   const userDoc = await db.collection('users').doc(uid).get();
-  // La paleta elegida es premium, igual que en la app: sin suscripción activa el
-  // correo sale con la de marca. Si no, quien tuvo premium y lo perdió veía la
-  // app en verde y recibía un correo con los colores viejos.
+  // Spendia es gratis: el correo sale con la paleta que la persona eligió.
   const profile = userDoc.data();
-  const expiry = profile?.premiumExpiry as admin.firestore.Timestamp | undefined;
-  const premiumActivo = !!profile?.isPremium && (!expiry || expiry.toDate() >= new Date());
-  const paletteId = (premiumActivo && (profile?.colorPalette as string)) || 'deepWater';
+  const paletteId = (profile?.colorPalette as string) || 'deepWater';
   const palette = getPaletteColors(paletteId);
 
   const otp = generateOtp();
@@ -94,6 +121,10 @@ export const sendPinResetOtp = onCall({ secrets: [resendApiKey] }, async (reques
     verified: false,
     attempts: 0,
     createdAt: admin.firestore.Timestamp.now(),
+    sendWindowStart: admin.firestore.Timestamp.fromMillis(sends.startMs),
+    sendsInWindow: sends.count + 1,
+    failWindowStart: admin.firestore.Timestamp.fromMillis(fails.startMs),
+    failsInWindow: fails.count,
   });
 
   const resend = new Resend(resendApiKey.value());
@@ -120,37 +151,55 @@ export const sendPinResetOtp = onCall({ secrets: [resendApiKey] }, async (reques
 
 export const verifyPinResetOtp = onCall(async (request) => {
   const { email, otp } = request.data as { email: string; otp: string };
-  if (!email || !otp) throw new HttpsError('invalid-argument', 'Datos incompletos');
+  if (typeof email !== 'string' || typeof otp !== 'string' || !email || !otp) {
+    throw new HttpsError('invalid-argument', 'Datos incompletos');
+  }
 
   let uid: string;
   try {
     const userRecord = await admin.auth().getUserByEmail(email.trim().toLowerCase());
     uid = userRecord.uid;
   } catch {
-    throw new HttpsError('invalid-argument', 'Código inválido o expirado');
+    throw new HttpsError('invalid-argument', GENERIC_OTP_ERROR);
   }
 
   const resetRef = db.collection('pin_resets').doc(uid);
-  const resetDoc = await resetRef.get();
-  if (!resetDoc.exists) throw new HttpsError('invalid-argument', 'Código inválido o expirado');
+  // Leer y contar dentro de una transacción: antes, cien llamadas en paralelo
+  // leían todas `attempts: 0` y cada una probaba un código distinto.
+  const outcome = await db.runTransaction(async (tx) => {
+    const resetDoc = await tx.get(resetRef);
+    if (!resetDoc.exists) return 'invalid' as const;
+    const data = resetDoc.data()!;
+    const nowMs = Date.now();
 
-  const data = resetDoc.data()!;
+    if ((data.expiresAt as admin.firestore.Timestamp).toMillis() < nowMs) {
+      tx.delete(resetRef);
+      return 'expired' as const;
+    }
+    const fails = dayWindow(
+      (data.failWindowStart as admin.firestore.Timestamp | undefined)?.toMillis(),
+      data.failsInWindow as number | undefined,
+      nowMs,
+    );
+    if ((data.attempts as number) >= OTP_MAX_ATTEMPTS || fails.count >= OTP_MAX_FAILS_PER_DAY) {
+      return 'locked' as const;
+    }
+    if (!otpMatches(uid, otp, data)) {
+      tx.update(resetRef, {
+        attempts: admin.firestore.FieldValue.increment(1),
+        failWindowStart: admin.firestore.Timestamp.fromMillis(fails.startMs),
+        failsInWindow: fails.count + 1,
+      });
+      return 'wrong' as const;
+    }
+    tx.update(resetRef, { verified: true });
+    return 'ok' as const;
+  });
 
-  if ((data.expiresAt as admin.firestore.Timestamp).toDate() < new Date()) {
-    await resetRef.delete();
-    throw new HttpsError('deadline-exceeded', 'Código expirado');
-  }
-
-  if ((data.attempts as number) >= 3) {
-    throw new HttpsError('resource-exhausted', 'Demasiados intentos');
-  }
-
-  if (!otpMatches(uid, otp, data)) {
-    await resetRef.update({ attempts: admin.firestore.FieldValue.increment(1) });
-    throw new HttpsError('invalid-argument', 'Código incorrecto');
-  }
-
-  await resetRef.update({ verified: true });
+  if (outcome === 'expired') throw new HttpsError('deadline-exceeded', 'Código expirado');
+  if (outcome === 'locked') throw new HttpsError('resource-exhausted', 'Demasiados intentos');
+  if (outcome === 'wrong') throw new HttpsError('invalid-argument', 'Código incorrecto');
+  if (outcome === 'invalid') throw new HttpsError('invalid-argument', GENERIC_OTP_ERROR);
   return { success: true };
 });
 
@@ -161,32 +210,40 @@ export const resetPinWithOtp = onCall(async (request) => {
   // podría dejar la cuenta con un PIN de un dígito.
   if (!/^\d{6}$/.test(newPin)) throw new HttpsError('invalid-argument', 'El PIN debe tener 6 dígitos');
 
+  // Misma respuesta exista o no la cuenta: antes "Email no encontrado" frente a
+  // "Sin solicitud activa" decía qué correos tienen cuenta en Spendia.
   let uid: string;
   try {
-    const userRecord = await admin.auth().getUserByEmail(email.trim().toLowerCase());
+    const userRecord = await admin.auth().getUserByEmail(String(email).trim().toLowerCase());
     uid = userRecord.uid;
   } catch {
-    throw new HttpsError('not-found', 'Email no encontrado');
+    throw new HttpsError('invalid-argument', GENERIC_OTP_ERROR);
   }
 
   const resetRef = db.collection('pin_resets').doc(uid);
   const resetDoc = await resetRef.get();
-  if (!resetDoc.exists) throw new HttpsError('not-found', 'Sin solicitud activa');
+  if (!resetDoc.exists) throw new HttpsError('invalid-argument', GENERIC_OTP_ERROR);
 
   const data = resetDoc.data()!;
 
-  if (!data.verified) throw new HttpsError('permission-denied', 'OTP no verificado');
-  if (!otpMatches(uid, otp, data)) throw new HttpsError('invalid-argument', 'Sesión inválida');
+  if (!data.verified || !otpMatches(uid, otp, data)) {
+    throw new HttpsError('invalid-argument', GENERIC_OTP_ERROR);
+  }
   if ((data.expiresAt as admin.firestore.Timestamp).toDate() < new Date()) {
     await resetRef.delete();
     throw new HttpsError('deadline-exceeded', 'Sesión expirada');
   }
 
   await admin.auth().updateUser(uid, { password: newPin });
+  // Cierra cualquier otra sesión abierta con el PIN anterior (por ejemplo, alguien
+  // que entró con el PIN por defecto de la migración).
+  await admin.auth().revokeRefreshTokens(uid);
   // Quien llega hasta aquí acaba de elegir un PIN suyo: no tiene sentido que el
   // gate se lo vuelva a pedir al entrar.
   await db.collection('users').doc(uid).set(
-    { pinV2: true, pinSetAt: admin.firestore.FieldValue.serverTimestamp() },
+    // `_srv`: escritura legítima del servidor; sin la marca, el vigilante de
+    // campos sensibles la tomaría por manipulación y devolvería `pinV2` a false.
+    { pinV2: true, pinSetAt: admin.firestore.FieldValue.serverTimestamp(), _srv: true },
     { merge: true },
   );
   await resetRef.delete();
@@ -207,10 +264,20 @@ export const cleanupOrphanAccounts = onCall(async (request) => {
 
   const allAuthUsers: string[] = [];
   let pageToken: string | undefined;
+  const cutoff = Date.now() - DAY_MS;
 
   do {
     const result = await admin.auth().listUsers(1000, pageToken);
-    allAuthUsers.push(...result.users.map((u) => u.uid));
+    // Quien se registró hace menos de 24 h puede estar a mitad del registro
+    // (cuenta de Auth creada, documento aún no): nunca se borra.
+    allAuthUsers.push(
+      ...result.users
+        .filter((u) => {
+          const created = Date.parse(u.metadata.creationTime);
+          return Number.isFinite(created) && created < cutoff;
+        })
+        .map((u) => u.uid),
+    );
     pageToken = result.pageToken;
   } while (pageToken);
 
@@ -229,7 +296,7 @@ export const cleanupOrphanAccounts = onCall(async (request) => {
   }
 
   console.log(`Cleanup complete: deleted ${orphans.length} orphan auth accounts`, orphans);
-  return { deleted: orphans.length, uids: orphans };
+  return { deleted: orphans.length };
 });
 
 // ── Perfiles públicos (espejo de users) ────────────────────────────────────────
@@ -383,79 +450,70 @@ export const getSystemConfig = onCall(async (request) => {
   throw new HttpsError('permission-denied', 'Access denied');
 });
 
-// HONEYPOT: Detectar modificación de campos premium via cliente
-export const detectPremiumTampering = onDocumentUpdated(
+// Vigila los campos que solo el servidor puede tocar en users/{uid}. Las reglas de
+// Firestore ya los prohíben al cliente (también al crear la cuenta); esto es la
+// segunda capa: si alguno aparece sin la marca `_srv` del panel admin, se registra
+// y se revierte. Antes solo miraba actualizaciones, y al crear la cuenta se podía
+// escribir `isAdmin: true` sin que nada lo notara.
+const SERVER_ONLY_USER_FIELDS = ['isAdmin', 'isBlocked', 'blockedUntil', 'pinV2'];
+
+export const guardUserSensitiveFields = onDocumentWritten(
   'users/{userId}',
   async (event) => {
-    const before = event.data?.before.data();
-    const after = event.data?.after.data();
-    if (!before || !after) return;
+    const before = event.data?.before?.data();
+    const after = event.data?.after?.data();
+    if (!after) return;
+    const ref = event.data!.after.ref;
 
-    const sensitiveFields = ['isPremium', 'premiumExpiry', 'isBlocked', 'isAdmin'];
-
-    // `premiumExpiry` es un Timestamp: comparar los objetos con !== siempre daba
-    // distinto, así que CUALQUIER escritura en el documento (updateAppVersion en
-    // cada arranque, por ejemplo) se marcaba como manipulación, se revertía, y la
-    // reversión volvía a disparar el trigger — escrituras infinitas.
     const norm = (v: unknown): unknown => {
       if (v && typeof (v as { toMillis?: () => number }).toMillis === 'function') {
         return (v as { toMillis: () => number }).toMillis();
       }
       return v ?? null;
     };
-    const tampered = sensitiveFields.filter((f) => norm(before[f]) !== norm(after[f]));
+    const tampered = SERVER_ONLY_USER_FIELDS.filter((f) => norm(before?.[f]) !== norm(after[f]));
+
+    // La marca del panel se borra SIEMPRE que esté, sea subida o bajada: si se
+    // quedaba en el documento, la siguiente escritura del cliente la heredaba.
+    if (after._srv === true) {
+      await ref.update({ _srv: admin.firestore.FieldValue.delete() });
+      return;
+    }
     if (tampered.length === 0) return;
 
-    // Solo se revierte la ESCALADA de privilegios. Nadie se ataca a sí mismo
-    // quitándose el premium o bloqueándose, y revertir esas bajadas hacía
-    // imposible retirar el premium desde fuera de la app: la función lo volvía
-    // a conceder, el cliente veía otra vez la transición free→premium y sacaba
-    // la pantalla de bienvenida una y otra vez.
-    const isDowngradeOnly = tampered.every((f) =>
-      f === 'isBlocked'
-        ? after[f] === true                       // bloquear es restringir
-        : !after[f] || norm(after[f]) === null,   // quitar premium/expiry/admin
-    );
+    // Solo se revierte la ESCALADA. Bloquearse o quitarse privilegios no es un
+    // ataque, y revertirlo impedía al panel retirar permisos.
+    const isDowngradeOnly = tampered.every((f) => {
+      if (f === 'isBlocked') return after[f] === true;
+      if (f === 'blockedUntil') return norm(after[f]) !== null && Number(norm(after[f])) > Number(norm(before?.[f]) ?? 0);
+      return !after[f] || norm(after[f]) === null;
+    });
     if (isDowngradeOnly) return;
 
     // Esta misma función acaba de revertir: no entrar en ping-pong.
-    if (norm(after._honeypotRevertAt) !== norm(before._honeypotRevertAt)) return;
+    if (norm(after._honeypotRevertAt) !== norm(before?._honeypotRevertAt)) return;
 
-    // Concesión legítima desde el panel de administración: se marca al escribir.
-    if (after._srv === true) {
-      await event.data?.after.ref.update({ _srv: admin.firestore.FieldValue.delete() });
-      return;
+    const userId = event.params.userId;
+    await db.collection('honeypotLogs').add({
+      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      type: 'firestore-field-tampering',
+      trapName: before ? 'sensitive-field-update' : 'sensitive-field-on-create',
+      userId,
+      tampered,
+      severity: 'critical',
+    });
+
+    const revert: Record<string, unknown> = {
+      _honeypotRevertAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    for (const field of tampered) {
+      revert[field] = before && before[field] !== undefined
+        ? before[field]
+        : admin.firestore.FieldValue.delete();
     }
-
-    {
-      const userId = event.params.userId;
-
-      await admin.firestore().collection('honeypotLogs').add({
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
-        type: 'firestore-field-tampering',
-        trapName: 'premium-field-modification',
-        userId,
-        tampered,
-        before: tampered.reduce((acc, f) => ({ ...acc, [f]: before[f] }), {}),
-        after: tampered.reduce((acc, f) => ({ ...acc, [f]: after[f] }), {}),
-        severity: 'critical',
-      });
-
-      // Revertir los campos manipulados automáticamente. La marca corta la
-      // recursión: la siguiente invocación la ve cambiada y sale.
-      const revert: Record<string, unknown> = {
-        _honeypotRevertAt: admin.firestore.FieldValue.serverTimestamp(),
-      };
-      for (const field of tampered) {
-        revert[field] = before[field];
-      }
-      await event.data?.after.ref.update(revert);
-
-      console.warn(
-        `[HONEYPOT] Premium tampering detected for user ${userId}. Fields: ${tampered.join(', ')}. Reverted.`
-      );
-    }
-  }
+    await ref.update(revert);
+    console.warn(`[guardUserSensitiveFields] ${userId}: ${tampered.join(', ')} revertido.`);
+  },
 );
 
 // ── Goals Monthly Reminder ────────────────────────────────────────────────────
@@ -478,9 +536,12 @@ export const goalsMonthlyReminder = onSchedule(
       countByUser[userId] = (countByUser[userId] ?? 0) + 1;
     }
 
-    // Escribir una notificación por usuario
-    const batch = db.batch();
+    // Escribir una notificación por usuario, en lotes de 450 (el máximo es 500).
+    let batch = db.batch();
+    let ops = 0;
     for (const [userId, count] of Object.entries(countByUser)) {
+      if (ops >= 450) { await batch.commit(); batch = db.batch(); ops = 0; }
+      ops++;
       const notifRef = db.collection('notifications').doc();
       batch.set(notifRef, {
         toUserId: userId,
@@ -490,6 +551,94 @@ export const goalsMonthlyReminder = onSchedule(
         data: { count },
       });
     }
-    await batch.commit();
+    if (ops > 0) await batch.commit();
   },
 );
+
+// ── Invitados externos a gastos compartidos ──────────────────────────────────
+// Antes el cliente escribía `pendingExternalLinks/{correo del invitado}` y, al
+// registrarse el invitado, se añadía él mismo a `participantUids`. Las reglas de
+// seguridad (con razón) ya no dejan hacer ninguna de las dos cosas desde el
+// cliente, así que la función quedó rota: el gasto se guardaba, saltaba un error
+// y no salían las notificaciones. Ahora las dos escrituras las hace el servidor.
+
+const MAX_DESC = 200;
+
+export const registerExternalInvites = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Se requiere autenticación');
+  const { sharedId, description } = request.data as { sharedId?: unknown; description?: unknown };
+  if (typeof sharedId !== 'string' || !sharedId) throw new HttpsError('invalid-argument', 'Datos incompletos');
+
+  const coord = await db.collection('sharedTransactions').doc(sharedId).get();
+  const data = coord.data();
+  if (!coord.exists || data?.ownerUid !== request.auth.uid) {
+    throw new HttpsError('permission-denied', 'No puedes invitar en este gasto');
+  }
+  const externals = (data?.externalParticipants ?? []) as Array<{ email?: string; displayName?: string; percentage?: number }>;
+  const desc = typeof description === 'string' ? description.slice(0, MAX_DESC) : '';
+
+  let registered = 0;
+  for (const ext of externals.slice(0, 20)) {
+    const email = String(ext.email ?? '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) continue;
+    await db.collection('pendingExternalLinks').doc(email).set(
+      {
+        email,
+        links: admin.firestore.FieldValue.arrayUnion({
+          ownerUid: request.auth.uid,
+          sharedId,
+          displayName: String(ext.displayName ?? '').slice(0, 80),
+          percentage: Number(ext.percentage ?? 0),
+          description: desc,
+          createdAt: admin.firestore.Timestamp.now(),
+        }),
+      },
+      { merge: true },
+    );
+    registered++;
+  }
+  return { registered };
+});
+
+export const claimExternalLinks = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Se requiere autenticación');
+  const uid = request.auth.uid;
+  const email = String(request.auth.token.email ?? '').trim().toLowerCase();
+  if (!email) return { claimed: 0 };
+
+  const linkRef = db.collection('pendingExternalLinks').doc(email);
+  const snap = await linkRef.get();
+  if (!snap.exists) return { claimed: 0 };
+  const links = (snap.data()?.links ?? []) as Array<{
+    ownerUid: string; sharedId: string; displayName?: string; description?: string;
+  }>;
+
+  let claimed = 0;
+  for (const link of links) {
+    const coordRef = db.collection('sharedTransactions').doc(link.sharedId);
+    const coord = await coordRef.get();
+    // El enlace solo vale si el gasto sigue existiendo, es de quien invitó y de
+    // verdad lleva a este correo entre los invitados externos.
+    const invited = ((coord.data()?.externalParticipants ?? []) as Array<{ email?: string }>)
+      .some((p) => String(p.email ?? '').trim().toLowerCase() === email);
+    if (!coord.exists || coord.data()?.ownerUid !== link.ownerUid || !invited) continue;
+
+    await coordRef.update({ participantUids: admin.firestore.FieldValue.arrayUnion(uid) });
+    await db.collection('notifications').add({
+      toUserId: link.ownerUid,
+      type: 'external_participant_joined',
+      data: {
+        fromUserId: uid,
+        participantUid: uid,
+        participantDisplayName: String(link.displayName ?? '').slice(0, 80),
+        sharedId: link.sharedId,
+        description: String(link.description ?? '').slice(0, MAX_DESC),
+      },
+      read: false,
+      createdAt: admin.firestore.Timestamp.now(),
+    });
+    claimed++;
+  }
+  await linkRef.delete();
+  return { claimed };
+});

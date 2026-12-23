@@ -83,7 +83,7 @@
     "sendButton": "Send code",
     "errorEmailCheck": "Verify your email and try again.",
     "stepsIntro": "Three steps and you are back in.",
-    "step1": "We send a 4-digit code to that email.",
+    "step1": "We send a 6-digit code to that email.",
     "step2": "You type it here within 10 minutes.",
     "step3": "You pick a new PIN and you are done.",
     "backToLogin": "Back to sign in"
@@ -441,7 +441,9 @@
       "terms": "Terms and conditions",
       "version": "Version"
     },
-    "pageDesc": "Customize your Spendia experience"
+    "pageDesc": "Customize your Spendia experience",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode"
   },
   "addTransaction": {
     "title": "New transaction",
@@ -1073,6 +1075,15 @@
     "title": "What’s new?",
     "subtitle": "Here’s what changed in Spendia.",
     "dismiss": "Got it",
+    "free": {
+      "title": "Spendia is now free",
+      "item1": "Every feature is available to you, with no plans or payments"
+    },
+    "security": {
+      "title": "Your account, better protected",
+      "item1": "The PIN recovery code now has 6 digits",
+      "item2": "Recovering your PIN on spendia.co works again"
+    },
     "newLogo": {
       "title": "Spendia has a new logo",
       "item1": "A ribbon S in the app’s own colors, from cyan to lime: the money that comes in and the money that goes out."
@@ -1164,9 +1175,6 @@
     "movementCount_other": "{{count}} movements"
   },
   "tools": {
-    "accessCount": "{{n}} with Premium",
-    "accessCta": "Unlock",
-    "accessTitle": "More tools await",
     "budgetCard": {
       "title": "Monthly budget",
       "description": "Set spending limits by category and stay in control"
@@ -1190,7 +1198,6 @@
     "groupPlan": "Plan",
     "groupShare": "Share",
     "groupUnderstand": "Understand",
-    "lockedHint": "Unlocks with Premium",
     "metricBudget": "{{n}} limits · {{amount}}",
     "metricBudgetEmpty": "Set your first limit",
     "metricCategories": "{{n}} categories",
@@ -1255,9 +1262,6 @@
     "gaugeThreshold": "I feel comfortable up to",
     "headerFee": "Monthly",
     "headerPrice": "Price",
-    "impactLockedBody": "Cross this instalment with your income, the instalments already running and your budget.",
-    "impactLockedTitle": "Does it fit your month?",
-    "impactUnlock": "See it with Premium",
     "installmentSingle": "single payment",
     "installmentsLabel": "Instalments",
     "installmentsPlural": "instalments",
@@ -1503,74 +1507,6 @@
     "subtitle": "Your account has been temporarily suspended. Contact support if you think this is a mistake.",
     "contact": "Contact support"
   },
-  "premiumWelcome": {
-    "badge": "PREMIUM ACTIVE",
-    "subtitle": "Ten new modules, active from now on.",
-    "cta": "Start exploring",
-    "title1": "ALL",
-    "title2": "OPEN."
-  },
-  "premium": {
-    "lockedTitle": "Premium Feature",
-    "lockedSubtitle": "Unlock this feature with Spendia Premium.",
-    "upgradeButton": "View plans",
-    "bannerSubtitle": "Ten modules that read your month",
-    "bannerTitle": "Go Premium"
-  },
-  "upgrade": {
-    "badge": "PREMIUM",
-    "title1": "TEN MODULES",
-    "title2": "FOR ONE COFFEE.",
-    "planMonthly": "MONTHLY",
-    "planMonthlyPer": "per month",
-    "planAnnual": "YEARLY",
-    "planAnnualPer": "{{amount}} per month",
-    "planAnnualSave": "−33%",
-    "modulesTitle": "WHAT LIGHTS UP",
-    "sampleNote": "Your data · some examples",
-    "ctaButton": "Activate Premium",
-    "ctaNote": "In-app payment, available in a few days",
-    "mod": {
-      "ia": "YOUR MONTH IN A SENTENCE",
-      "iaText": "You'll close the month in deficit if you keep spending on Cards at this pace.",
-      "iaChip": "−$1.7M at close",
-      "trend": "TREND · 6 MONTHS",
-      "analysis": "MONTH ANALYSIS",
-      "savings": "Savings rate",
-      "savingsDelta": "▲ 6 pts",
-      "vsLast": "Vs. last month",
-      "vsLastDelta": "at this point in the month",
-      "topCat": "Top category",
-      "topCatValue": "Cards",
-      "topCatDelta": "$4.3M · 48%",
-      "streak": "Savings streak",
-      "streakValue": "3 months",
-      "streakDelta": "Keep it up",
-      "cats": "SPENDING BY CATEGORY",
-      "catsTotal": "TOTAL",
-      "cat1": "Cards",
-      "cat2": "Groceries",
-      "cat3": "Transport",
-      "cat4": "Other",
-      "proj": "END-OF-MONTH PROJECTION",
-      "projOf": "of {{amount}} · at your current pace",
-      "projNow": "AT {{pct}}%",
-      "projEnd": "PROJECTED {{pct}}%",
-      "goals": "ACTIVE GOALS · {{count}}",
-      "goal1": "Trip to Cartagena",
-      "goal2": "Emergency fund",
-      "fx": "EXCHANGE RATES · LIVE",
-      "report": "FRIEND REPORT",
-      "reportOwe": "THEY OWE YOU",
-      "reportNote": "Image or PDF to share",
-      "groups": "GROUP EXPENSES",
-      "groupName": "Cartagena",
-      "groupNote": "4 people · 11 expenses",
-      "perso": "FULL PERSONALIZATION",
-      "persoNote": "18 palettes + yours · 13 backgrounds · 6 charts"
-    },
-    "ctaSoon": "We're wiring up in-app payments. You'll be able to activate it right here very soon."
-  },
   "updateRequired": {
     "title": "Update required",
     "subtitle": "This version of Spendia is no longer supported. Open the app in your browser to update.",
@@ -1706,7 +1642,7 @@
           },
           {
             "type": "li",
-            "text": "Automated summaries: when the user has an active subscription, AGGREGATED figures for their month (totals and category names) are sent to an artificial intelligence provider to draft a summary. Individual transactions, names and contact details are never sent."
+            "text": "Automated summaries: AGGREGATED figures for the user's month (totals and category names) are sent to an artificial intelligence provider to draft a summary. Individual transactions, names and contact details are never sent."
           }
         ]
       },
@@ -1807,7 +1743,7 @@
           },
           {
             "type": "li",
-            "text": "Server-side review of sensitive account changes, so that a tampered client cannot grant itself paid features or administrative permissions."
+            "text": "Server-side review of sensitive account changes, so that a tampered client cannot grant itself administrative permissions."
           }
         ]
       },
@@ -1969,19 +1905,11 @@
         ]
       },
       {
-        "title": "5. Premium Features",
+        "title": "5. Free Service",
         "blocks": [
           {
             "type": "p",
-            "text": "Spendia offers additional features under a Premium subscription. Access to these features requires payment of a recurring fee set out in the app."
-          },
-          {
-            "type": "p",
-            "text": "Premium sign-up is temporarily disabled while an authorised payment gateway is being enabled. Once available, payment will be made through that gateway and Premium access will be activated automatically upon confirmation of the transaction. Subscriptions purchased through app stores are additionally governed by Apple's or Google's terms, as applicable."
-          },
-          {
-            "type": "p",
-            "text": "Fees are subject to change with at least 30 days' notice. Periods already paid for are non-refundable except in the event of a technical failure attributable solely to Spendia, or where applicable law grants the User a right of withdrawal. Spendia reserves the right to modify, suspend or discontinue Premium features at any time, giving the User at least 15 days' notice."
+            "text": "Spendia is free: all of its features are available at no cost, with no subscriptions and no in-app payments."
           }
         ]
       },
@@ -2053,7 +1981,7 @@
           },
           {
             "type": "p",
-            "text": "Spendia's total liability towards the User, on any ground, shall not exceed the amount paid by the User over the last three (3) months for the Premium subscription, or zero (0) pesos if the User is on the free plan. Nothing in these Terms excludes liability that the law does not allow to be limited."
+            "text": "Spendia's total liability towards the User, on any ground, shall not exceed zero (0) pesos, as the service is provided free of charge. Nothing in these Terms excludes liability that the law does not allow to be limited."
           }
         ]
       },
@@ -2196,18 +2124,12 @@
     "contrastWarning": "With this colour some text sits close to the contrast limit. Try the other finish."
   },
   "setPin": {
-    "title": "Create your PIN",
-    "subtitle": "PINs are now {{count}} digits. Choose yours to keep using Spendia — the one you have is temporary and anyone knows it.",
-    "newLabel": "YOUR NEW PIN",
-    "confirmLabel": "REPEAT IT",
-    "save": "Save and continue",
+    "title": "Confirm this email is yours",
+    "subtitle": "For your security, the temporary PIN no longer works. We'll send a code to {{email}} and you'll choose your {{count}}-digit PIN.",
+    "send": "Send me the code",
     "signOut": "Sign out",
-    "success": "PIN updated",
     "errors": {
-      "mismatch": "PINs don't match",
-      "sameAsDefault": "That is the temporary PIN. Choose your own.",
-      "staleSession": "For security, sign in again to change your PIN.",
-      "generic": "Couldn't save your PIN. Please try again."
+      "generic": "We couldn't send the code. Please try again."
     }
   },
   "cardChip": {
@@ -2256,11 +2178,6 @@
       "body": "Tell us how much you're paid and in which currency. Every day we'll tell you what it's worth in pesos, without leaving the app.",
       "cta": "Add income"
     },
-    "locked": {
-      "title": "Income in another currency",
-      "body": "Convert your salary to pesos at the day's official rate and see how much it moves. Available with premium.",
-      "cta": "See plans"
-    },
     "sheet": {
       "newTitle": "New income",
       "editTitle": "Edit income",
@@ -2301,11 +2218,6 @@
   "salarySim": {
     "title": "Salary simulator",
     "pageDesc": "With this salary, how does your month look?",
-    "locked": {
-      "title": "Salary simulator",
-      "body": "Enter your salary, subtract your real fixed expenses and split what's left between savings and free spending. Available with premium.",
-      "cta": "See plans"
-    },
     "month": {
       "current": "This month",
       "past": "Closed month",
