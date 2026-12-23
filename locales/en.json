@@ -1129,6 +1129,10 @@
       "title": "Your account, better organized",
       "item1": "Profile brings together your space, preferences, security and help",
       "item2": "Notifications grouped by day, with filters"
+    },
+    "newLogo": {
+      "title": "Spendia has a new logo",
+      "item1": "A ribbon S in the app’s own colors, from cyan to lime: the money that comes in and the money that goes out."
     }
   },
   "incomeClaim": {

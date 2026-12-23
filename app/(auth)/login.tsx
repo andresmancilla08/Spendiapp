@@ -127,9 +127,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 26,
     ...CONTENT,
   },
-  // `logo-mark.png` conserva la proporción real del dibujo (0.583), así que el ancho
-  // se deriva del alto: con otra proporción `contain` deja bandas transparentes.
-  logo: { width: 74, height: 127, marginBottom: 22, marginLeft: -6 },
+  // `logo-mark.png` conserva la proporción real del dibujo (528×720 = 0.733), así que
+  // el ancho se deriva del alto: con otra proporción `contain` deja bandas transparentes.
+  logo: { width: 82, height: 112, marginBottom: 22, marginLeft: -4 },
   headline: {
     fontSize: 40,
     lineHeight: 43,
