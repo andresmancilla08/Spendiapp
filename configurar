@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Atajo para el celular: en Cloud Shell basta con escribir ./configurar
+# Corre la configuración de una sola vez de «Publicar Firebase» (ver docs/despliegue-firebase.md).
+exec bash "$(dirname "$0")/scripts/ci/setup-github-deploy.sh"

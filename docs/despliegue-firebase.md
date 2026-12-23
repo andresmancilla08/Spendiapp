@@ -24,6 +24,17 @@ de servicio en GitHub. Google acepta el token de la corrida solo si viene de
 Para volver a correrlo sin tocar código, cambia `ops/firebase-deploy-trigger` en `main`.
 
 ## Configuración de una sola vez (desde el iPhone)
+
+Sin pegar nada: abre este enlace, que clona el repo en Cloud Shell y abre la terminal
+en su carpeta. Si pregunta si confías en el repo, toca **Confirmar**; si pide
+autorizar, toca **Autorizar**. Luego escribe `./configurar` y toca Enter.
+
+https://shell.cloud.google.com/cloudshell/editor?cloudshell_git_repo=https%3A%2F%2Fgithub.com%2Fandresmancilla08%2FSpendiapp&cloudshell_git_branch=main&cloudshell_workspace=.&show=terminal
+
+Cuando muestre un código de 8 letras, abre https://github.com/login/device, escribe el
+código y toca **Authorize**.
+
+Otra forma, si se puede pegar:
 1. Abre https://shell.cloud.google.com/?show=terminal con la cuenta de Google dueña del
    proyecto. Si pregunta, toca **Autorizar**.
 2. Pega:
