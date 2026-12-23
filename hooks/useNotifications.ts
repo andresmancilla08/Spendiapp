@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
   collection, query, where, onSnapshot, updateDoc, doc,
-  orderBy, writeBatch, deleteDoc,
+  orderBy, writeBatch, deleteDoc, limit,
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { NotificationDoc } from '../types/friend';
+
+/** Las más recientes; las de antes no se muestran ni cuentan para "sin leer". */
+export const NOTIFICATIONS_LIMIT = 100;
 
 export function useNotifications(uid: string) {
   const [notifications, setNotifications] = useState<NotificationDoc[]>([]);
@@ -17,6 +20,9 @@ export function useNotifications(uid: string) {
       collection(db, 'notifications'),
       where('toUserId', '==', uid),
       orderBy('createdAt', 'desc'),
+      // Sin tope, una cuenta con años de avisos los bajaba todos en cada apertura
+      // (y la campana del header también escucha esta consulta).
+      limit(NOTIFICATIONS_LIMIT),
     );
 
     const unsub = onSnapshot(q, (snap) => {

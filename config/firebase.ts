@@ -12,12 +12,18 @@ const firebaseConfig = {
   projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
   storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  // Web usa su propia app de Firebase si existe: los avisos push (FCM web) la
+  // necesitan para registrar el dispositivo. Sin ella sigue con la de Android,
+  // como hasta ahora, y Auth/Firestore no notan la diferencia.
   appId: Platform.OS === 'ios'
     ? process.env.EXPO_PUBLIC_FIREBASE_APP_ID_IOS
-    : process.env.EXPO_PUBLIC_FIREBASE_APP_ID_ANDROID,
+    : Platform.OS === 'web'
+      ? (process.env.EXPO_PUBLIC_FIREBASE_APP_ID_WEB || process.env.EXPO_PUBLIC_FIREBASE_APP_ID_ANDROID)
+      : process.env.EXPO_PUBLIC_FIREBASE_APP_ID_ANDROID,
 };
 
 const app = initializeApp(firebaseConfig);
+export const firebaseApp = app;
 
 /** `getReactNativePersistence` solo lo declara la entrada React Native del SDK
  *  (`@firebase/auth/dist/index.rn.d.ts`); resolviendo `firebase/auth` para web no

@@ -100,6 +100,8 @@ import IconMoodHappy from '@tabler/icons-react-native/IconMoodHappy';
 import IconPlayerStop from '@tabler/icons-react-native/IconPlayerStop';
 import IconTrendingDown from '@tabler/icons-react-native/IconTrendingDown';
 import IconTrendingUp from '@tabler/icons-react-native/IconTrendingUp';
+import IconSquarePlus from '@tabler/icons-react-native/IconSquarePlus';
+import IconShield from '@tabler/icons-react-native/IconShield';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 
@@ -224,6 +226,8 @@ const ICON_MAP = {
   'stats-chart-outline': IconChartBar,
   'pie-chart-outline': IconChartPie,
   'flame-outline': IconFlame,
+  'add-square-outline': IconSquarePlus,
+  'shield-outline': IconShield,
 } as const;
 
 export type AppIconName = keyof typeof ICON_MAP;

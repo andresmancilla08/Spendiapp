@@ -205,9 +205,10 @@
   },
   "profile": {
     "sections": {
-      "account": "CUENTA",
-      "preferences": "PREFERENCIAS",
-      "support": "SOPORTE"
+      "preferences": "Preferencias",
+      "space": "Tu espacio",
+      "security": "Seguridad y datos",
+      "help": "Ayuda"
     },
     "editName": {
       "label": "Editar nombre",
@@ -240,15 +241,7 @@
         "desc": "Tu PIN se cambió correctamente."
       }
     },
-    "email": {
-      "label": "Correo",
-      "dialog": {
-        "title": "Correo electrónico",
-        "pin": "Para cambiar tu correo contacta soporte."
-      }
-    },
     "theme": {
-      "label": "Tema de la app",
       "system": "Sistema",
       "light": "Claro",
       "dark": "Oscuro"
@@ -256,10 +249,14 @@
     "language": {
       "label": "Idioma",
       "title": "Idioma",
-      "subtitle": "Selecciona el idioma de la app"
+      "subtitle": "Selecciona el idioma de la app",
+      "names": {
+        "es": "Español",
+        "en": "English",
+        "it": "Italiano"
+      }
     },
     "palette": {
-      "label": "Personalización",
       "title": "Personalización",
       "subtitle": "Personaliza la identidad visual de tu app",
       "custom": "Paleta propia",
@@ -301,13 +298,10 @@
       "infrared": "Infrarrojo"
     },
     "faq": {
-      "label": "Buzón de sugerencias"
-    },
-    "privacy": {
-      "label": "Política de privacidad"
+      "label": "Preguntas y soporte",
+      "value": "Dudas frecuentes y buzón de sugerencias"
     },
     "cards": {
-      "section": "Mis tarjetas",
       "label": "Mis tarjetas"
     },
     "signOut": {
@@ -319,14 +313,67 @@
       "confirm": "Cerrar sesión"
     },
     "providerEmail": "Email & PIN",
-    "userName": "@{{userName}}",
     "friends": {
-      "section": "SOCIAL",
       "label": "Mis amigos"
     },
     "version": "Spendia v{{version}}",
     "userNameCopied": "Usuario copiado",
-    "openProfile": "Ir a tu perfil"
+    "openProfile": "Ir a tu perfil",
+    "space": {
+      "cardsCount_one": "{{count}} tarjeta",
+      "cardsCount_other": "{{count}} tarjetas",
+      "friendsCount_one": "{{count}} amigo",
+      "friendsCount_other": "{{count}} amigos",
+      "requestsCount_one": "{{count}} solicitud",
+      "requestsCount_other": "{{count}} solicitudes"
+    },
+    "notif": {
+      "label": "Avisos"
+    },
+    "appearance": {
+      "label": "Apariencia",
+      "title": "Apariencia",
+      "theme": "Tema",
+      "palette": "Paleta",
+      "paletteHint": "Colores, fondo y gráfico",
+      "done": "Listo"
+    },
+    "download": {
+      "label": "Descargar mis datos",
+      "value": "Todo lo tuyo en un archivo",
+      "title": "Descargar mis datos",
+      "desc": "Preparamos un archivo con tu perfil, tarjetas, categorías, presupuestos, metas y movimientos.",
+      "cta": "Preparar archivo",
+      "ready": "Archivo descargado",
+      "error": "No se pudo preparar el archivo. Intenta de nuevo."
+    },
+    "legal": {
+      "label": "Privacidad y términos",
+      "title": "Privacidad y términos",
+      "privacy": "Política de privacidad",
+      "terms": "Términos y condiciones"
+    },
+    "delete": {
+      "button": "Borrar mi cuenta",
+      "title": "Borrar mi cuenta",
+      "desc": "Esto borra tu cuenta de Spendia para siempre.",
+      "item1": "Se borran tus movimientos, tarjetas, metas, presupuestos y categorías.",
+      "item2": "Tus amigos dejan de ver los gastos que compartiste.",
+      "item3": "No se puede deshacer.",
+      "downloadFirst": "Antes, descargar mis datos",
+      "pinLabel": "Escribe tu PIN para confirmar",
+      "googleHint": "Para confirmar, te pediremos que entres con tu cuenta de Google.",
+      "noMethod": "Desde aquí no podemos confirmar que la cuenta es tuya. Escríbenos desde Preguntas y soporte y te ayudamos.",
+      "confirm": "Borrar mi cuenta",
+      "wrongPin": "PIN incorrecto",
+      "tooMany": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+      "error": "No se pudo borrar la cuenta. Intenta de nuevo.",
+      "done": "Tu cuenta se borró"
+    },
+    "providerGoogle": "Google",
+    "heroLabel": "Tu cuenta",
+    "copyUserName": "Copiar usuario @{{userName}}",
+    "defaultName": "Usuario"
   },
   "personalization": {
     "sectionPalette": "Paleta de colores",
@@ -411,37 +458,6 @@
     }
   },
   "settings": {
-    "title": "Configuración",
-    "sections": {
-      "appearance": "APARIENCIA",
-      "security": "SEGURIDAD",
-      "notifications": "NOTIFICACIONES",
-      "data": "DATOS",
-      "about": "ACERCA DE"
-    },
-    "security": {
-      "changePin": "Cambiar PIN",
-      "faceId": "Face ID / Touch ID",
-      "faceIdValue": "Desactivado"
-    },
-    "notifications": {
-      "push": "Notificaciones push",
-      "pushValue": "Activadas",
-      "weekly": "Resumen semanal por email"
-    },
-    "data": {
-      "export": "Exportar mis datos",
-      "delete": "Eliminar mi cuenta",
-      "deleteDialog": {
-        "title": "Eliminar cuenta",
-        "desc": "¿Estás seguro? Esta acción no se puede deshacer."
-      }
-    },
-    "about": {
-      "terms": "Términos y condiciones",
-      "version": "Versión"
-    },
-    "pageDesc": "Personaliza tu experiencia en Spendia",
     "darkMode": "Modo oscuro",
     "lightMode": "Modo claro"
   },
@@ -1044,7 +1060,6 @@
     "title": "Notificaciones",
     "empty": "Sin notificaciones",
     "emptySub": "Aquí aparecerán tus notificaciones",
-    "markAllRead": "Marcar todo como leído",
     "friend_request": "{{name}} te envió una solicitud de amistad",
     "friend_accepted": "{{name}} aceptó tu solicitud de amistad",
     "timeAgo": {
@@ -1057,7 +1072,6 @@
       "inDays": "En {{n}} días",
       "yesterday": "Ayer"
     },
-    "pageDesc": "Mantente al día con las novedades",
     "delete": "Eliminar notificación",
     "shared_transaction_added": "{{fromDisplayName}} compartió un gasto contigo: {{description}}",
     "shared_transaction_updated": "{{fromDisplayName}} actualizó un gasto compartido: {{description}}",
@@ -1068,21 +1082,53 @@
     "sent_income_deleted": "{{name}} eliminó el ingreso enviado: {{description}}",
     "sent_income_delete_request": "{{fromDisplayName}} solicita eliminar el ingreso enviado: {{description}}",
     "income_claim_added": "{{fromDisplayName}} registró que te debe: {{description}}",
-    "external_participant_joined": "{{participantDisplayName}} se unió a tu gasto compartido: {{description}}"
+    "external_participant_joined": "{{participantDisplayName}} se unió a tu gasto compartido: {{description}}",
+    "readAll": "Leer todas",
+    "filters": {
+      "all": "Todas",
+      "unread": "Sin leer",
+      "friends": "Amigos"
+    },
+    "groups": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "earlier": "Antes"
+    },
+    "newTag": "Nueva",
+    "unreadA11y": "Sin leer",
+    "requestAccepted": "Ya son amigos",
+    "accept": "Aceptar",
+    "acceptA11y": "Aceptar la solicitud de {{name}}",
+    "later": "Ahora no",
+    "laterToast": "La solicitud sigue en Mis amigos › Solicitudes",
+    "deleted": "Notificación borrada",
+    "deleteShort": "Borrar",
+    "actionError": "No se pudo completar. Intenta de nuevo.",
+    "loading": "Cargando notificaciones",
+    "emptyUnread": "Estás al día",
+    "emptyUnreadSub": "No tienes notificaciones sin leer.",
+    "swipeHint": "Desliza a la izquierda para borrar",
+    "pushBanner": {
+      "title": "Activa los avisos para enterarte aunque Spendia esté cerrada",
+      "cta": "Activar avisos",
+      "hint": "Abre Perfil › Avisos",
+      "dismiss": "Ocultar este aviso"
+    }
   },
   "whatsNew": {
     "version": "Novedades · v{{version}}",
     "title": "¿Qué hay de nuevo?",
     "subtitle": "Esto cambió en Spendia.",
     "dismiss": "Entendido",
-    "free": {
-      "title": "Spendia ahora es gratis",
-      "item1": "Todas las funciones están disponibles para ti, sin planes ni pagos"
+    "push": {
+      "title": "Spendia te avisa a tiempo",
+      "item1": "Activa los avisos en Perfil › Avisos: cortes de tarjeta, gastos fijos, presupuestos y amigos",
+      "item2": "En iPhone, primero agrega Spendia a tu pantalla de inicio"
     },
-    "security": {
-      "title": "Tu cuenta, más protegida",
-      "item1": "El código para recuperar el PIN ahora tiene 6 dígitos",
-      "item2": "Recuperar el PIN desde spendia.co vuelve a funcionar"
+    "account": {
+      "title": "Tu cuenta, más ordenada",
+      "item1": "Perfil reúne tu espacio, preferencias, seguridad y ayuda",
+      "item2": "Notificaciones agrupadas por día, con filtros"
     },
     "newLogo": {
       "title": "Spendia estrena logo",
@@ -2314,5 +2360,134 @@
     },
     "disclaimer": "Es una simulación: no crea ni cambia ningún movimiento, y lo que ajustes aquí se guarda solo para esta pantalla.",
     "manualNote": "Estás usando una tasa manual. «Mi salario» sigue con la TRM oficial."
+  },
+  "notifSettings": {
+    "loading": "Cargando",
+    "done": "Listo",
+    "title": "Avisos",
+    "subtitle": "Lo que Spendia te puede avisar en {{device}}.",
+    "saveError": "No se pudo guardar el cambio. Intenta de nuevo.",
+    "enableError": "No se pudieron activar los avisos. Intenta de nuevo.",
+    "enabledToast": "Avisos activados",
+    "disabledToast": "Avisos apagados en {{device}}",
+    "turnOff": "Apagar avisos en {{device}}",
+    "turnOffHint": "Lo que ya está en Notificaciones dentro de la app no cambia.",
+    "iosVersionNote": "En iPhone necesita iOS 16.4 o posterior. Ves tu versión en Ajustes › General › Información.",
+    "device": {
+      "iphone": "este iPhone",
+      "generic": "este dispositivo"
+    },
+    "unavailable": {
+      "title": "Los avisos aún no están disponibles",
+      "text": "Estamos terminando de prepararlos. Cuando estén listos, los activas aquí mismo."
+    },
+    "unsupported": {
+      "title": "Este navegador no recibe avisos",
+      "text": "Abre Spendia en Chrome, Edge, Firefox o Safari actualizados para recibir avisos aunque la app esté cerrada."
+    },
+    "install": {
+      "title": "Recibe avisos en tu iPhone",
+      "text": "Para que Spendia te avise de cortes de tarjeta, presupuestos y gastos compartidos, primero agrégala a tu pantalla de inicio.",
+      "stepsLabel": "Pasos en iPhone",
+      "step1Title": "En Safari, toca Compartir",
+      "step1Text": "Baja, elige «Agregar a pantalla de inicio» y luego toca Agregar.",
+      "keyShare": "Compartir",
+      "keyAdd": "Agregar a pantalla de inicio",
+      "step2Title": "Abre Spendia desde el ícono",
+      "step2Text": "El que quedó en tu pantalla de inicio, no desde Safari. Así iPhone la trata como app.",
+      "step3Title": "Toca «Activar avisos» y luego «Permitir»",
+      "step3Text": "Lo encuentras en Perfil › Avisos. Tú eliges cuáles quieres y a qué hora."
+    },
+    "denied": {
+      "title": "Los avisos están bloqueados",
+      "textIos": "Elegiste «No permitir». iPhone solo deja cambiarlo desde sus Ajustes.",
+      "textWeb": "Elegiste «Bloquear». El navegador solo deja cambiarlo desde la configuración del sitio.",
+      "ios1Title": "Abre Ajustes en tu iPhone",
+      "ios1Text": "La app gris del engranaje.",
+      "ios2Title": "Toca Notificaciones › Spendia",
+      "ios2Text": "Aparece en la lista de apps.",
+      "ios3Title": "Activa «Permitir notificaciones»",
+      "ios3Text": "Vuelve a Spendia y elige qué avisos quieres.",
+      "web1Title": "Toca el ícono junto a la dirección",
+      "web1Text": "El candado o el de ajustes, a la izquierda de spendia.co.",
+      "web2Title": "Cambia Notificaciones a «Permitir»",
+      "web2Text": "Recarga Spendia y vuelve a Perfil › Avisos."
+    },
+    "ready": {
+      "title": "Activa los avisos",
+      "text": "Spendia te avisa antes de que algo se te pase. Tú eliges cuáles y a qué hora; los apagas cuando quieras.",
+      "examples": "Ejemplos de avisos",
+      "ex1Title": "Mañana es el corte de tu tarjeta",
+      "ex1Text": "El día antes del corte y el día del corte",
+      "ex2Title": "Llevas el 80 % en Comida",
+      "ex2Text": "Antes de pasarte del presupuesto",
+      "ex3Title": "Un amigo compartió un gasto",
+      "ex3Text": "Solicitudes y gastos compartidos",
+      "cta": "Activar avisos",
+      "later": "Ahora no"
+    },
+    "status": {
+      "on": "Avisos activados",
+      "onSub": "En {{device}}"
+    },
+    "test": {
+      "button": "Probar",
+      "hint": "Muestra un aviso de ejemplo en este dispositivo",
+      "title": "Así se ven los avisos de Spendia",
+      "body": "Te avisaremos de cortes, presupuestos y gastos compartidos.",
+      "error": "No se pudo mostrar el aviso de prueba."
+    },
+    "groups": {
+      "what": "Qué te avisamos",
+      "when": "Cuándo"
+    },
+    "types": {
+      "cards": {
+        "label": "Tarjetas de crédito",
+        "desc": "El día antes del corte y el día del corte"
+      },
+      "fixed": {
+        "label": "Gastos fijos por pagar",
+        "desc": "El día que vence cada uno"
+      },
+      "budget": {
+        "label": "Presupuestos",
+        "desc": "Al llegar al 80 % y al pasarte"
+      },
+      "friends": {
+        "label": "Amigos y compartidos",
+        "desc": "Solicitudes, gastos compartidos e ingresos que te envían"
+      },
+      "goals": {
+        "label": "Metas",
+        "desc": "Recordatorio mensual para abonar"
+      },
+      "weekly": {
+        "label": "Resumen semanal",
+        "desc": "Los domingos: cuánto gastaste y en qué"
+      }
+    },
+    "hour": {
+      "label": "Hora de los recordatorios",
+      "desc": "Tarjetas, gastos fijos y metas",
+      "sheetDesc": "Los recordatorios de tarjetas, gastos fijos y metas llegan a esta hora."
+    },
+    "quiet": {
+      "label": "No molestar",
+      "descOn": "De {{from}} a {{to}} los guardamos para después",
+      "descOff": "Los avisos llegan a cualquier hora",
+      "range": "Horario de No molestar",
+      "sheetDesc": "En este horario no te llega nada; lo que pase te lo avisamos al terminar.",
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "short": {
+      "enabled": "Activados",
+      "ready": "Sin activar",
+      "denied": "Bloqueados en Ajustes",
+      "install": "Agrega Spendia a tu inicio",
+      "unsupported": "No disponibles en este navegador",
+      "unavailable": "Muy pronto"
+    }
   }
 }

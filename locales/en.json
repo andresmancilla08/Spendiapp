@@ -205,9 +205,10 @@
   },
   "profile": {
     "sections": {
-      "account": "ACCOUNT",
-      "preferences": "PREFERENCES",
-      "support": "SUPPORT"
+      "preferences": "Preferences",
+      "space": "Your space",
+      "security": "Security and data",
+      "help": "Help"
     },
     "editName": {
       "label": "Edit name",
@@ -240,15 +241,7 @@
         "desc": "Your PIN was changed successfully."
       }
     },
-    "email": {
-      "label": "Email",
-      "dialog": {
-        "title": "Email address",
-        "pin": "To change your email please contact support."
-      }
-    },
     "theme": {
-      "label": "App theme",
       "system": "System",
       "light": "Light",
       "dark": "Dark"
@@ -256,10 +249,14 @@
     "language": {
       "label": "Language",
       "title": "Language",
-      "subtitle": "Select the app language"
+      "subtitle": "Select the app language",
+      "names": {
+        "es": "Español",
+        "en": "English",
+        "it": "Italiano"
+      }
     },
     "palette": {
-      "label": "Personalization",
       "title": "Personalization",
       "subtitle": "Personalize your app's visual identity",
       "custom": "Custom palette",
@@ -301,13 +298,10 @@
       "infrared": "Infrared"
     },
     "faq": {
-      "label": "Suggestion box"
-    },
-    "privacy": {
-      "label": "Privacy policy"
+      "label": "Questions and support",
+      "value": "FAQ and suggestion box"
     },
     "cards": {
-      "section": "My cards",
       "label": "My cards"
     },
     "signOut": {
@@ -319,14 +313,67 @@
       "confirm": "Sign out"
     },
     "providerEmail": "Email & PIN",
-    "userName": "@{{userName}}",
     "friends": {
-      "section": "SOCIAL",
       "label": "My friends"
     },
     "version": "Spendia v{{version}}",
     "userNameCopied": "Username copied",
-    "openProfile": "Go to your profile"
+    "openProfile": "Go to your profile",
+    "space": {
+      "cardsCount_one": "{{count}} card",
+      "cardsCount_other": "{{count}} cards",
+      "friendsCount_one": "{{count}} friend",
+      "friendsCount_other": "{{count}} friends",
+      "requestsCount_one": "{{count}} request",
+      "requestsCount_other": "{{count}} requests"
+    },
+    "notif": {
+      "label": "Alerts"
+    },
+    "appearance": {
+      "label": "Appearance",
+      "title": "Appearance",
+      "theme": "Theme",
+      "palette": "Palette",
+      "paletteHint": "Colors, background and chart",
+      "done": "Done"
+    },
+    "download": {
+      "label": "Download my data",
+      "value": "Everything of yours in one file",
+      "title": "Download my data",
+      "desc": "We'll prepare a file with your profile, cards, categories, budgets, goals and transactions.",
+      "cta": "Prepare file",
+      "ready": "File downloaded",
+      "error": "Couldn't prepare the file. Please try again."
+    },
+    "legal": {
+      "label": "Privacy and terms",
+      "title": "Privacy and terms",
+      "privacy": "Privacy policy",
+      "terms": "Terms and conditions"
+    },
+    "delete": {
+      "button": "Delete my account",
+      "title": "Delete my account",
+      "desc": "This deletes your Spendia account forever.",
+      "item1": "Your transactions, cards, goals, budgets and categories are deleted.",
+      "item2": "Your friends stop seeing the expenses you shared.",
+      "item3": "It can't be undone.",
+      "downloadFirst": "Download my data first",
+      "pinLabel": "Enter your PIN to confirm",
+      "googleHint": "To confirm, we'll ask you to sign in with your Google account.",
+      "noMethod": "We can't confirm the account is yours from here. Write to us from Questions and support and we'll help.",
+      "confirm": "Delete my account",
+      "wrongPin": "Wrong PIN",
+      "tooMany": "Too many attempts. Wait a few minutes and try again.",
+      "error": "Couldn't delete the account. Please try again.",
+      "done": "Your account was deleted"
+    },
+    "providerGoogle": "Google",
+    "heroLabel": "Your account",
+    "copyUserName": "Copy username @{{userName}}",
+    "defaultName": "User"
   },
   "personalization": {
     "sectionPalette": "Color palette",
@@ -411,37 +458,6 @@
     }
   },
   "settings": {
-    "title": "Settings",
-    "sections": {
-      "appearance": "APPEARANCE",
-      "security": "SECURITY",
-      "notifications": "NOTIFICATIONS",
-      "data": "DATA",
-      "about": "ABOUT"
-    },
-    "security": {
-      "changePin": "Change PIN",
-      "faceId": "Face ID / Touch ID",
-      "faceIdValue": "Disabled"
-    },
-    "notifications": {
-      "push": "Push notifications",
-      "pushValue": "Enabled",
-      "weekly": "Weekly email summary"
-    },
-    "data": {
-      "export": "Export my data",
-      "delete": "Delete my account",
-      "deleteDialog": {
-        "title": "Delete account",
-        "desc": "Are you sure? This action cannot be undone."
-      }
-    },
-    "about": {
-      "terms": "Terms and conditions",
-      "version": "Version"
-    },
-    "pageDesc": "Customize your Spendia experience",
     "darkMode": "Dark mode",
     "lightMode": "Light mode"
   },
@@ -1044,7 +1060,6 @@
     "title": "Notifications",
     "empty": "No notifications yet",
     "emptySub": "Your notifications will appear here",
-    "markAllRead": "Mark all as read",
     "friend_request": "{{name}} sent you a friend request",
     "friend_accepted": "{{name}} accepted your friend request",
     "timeAgo": {
@@ -1057,7 +1072,6 @@
       "inDays": "In {{n}} days",
       "yesterday": "Yesterday"
     },
-    "pageDesc": "Stay up to date with the latest updates",
     "delete": "Delete notification",
     "shared_transaction_added": "{{fromDisplayName}} shared an expense with you: {{description}}",
     "shared_transaction_updated": "{{fromDisplayName}} updated a shared expense: {{description}}",
@@ -1068,21 +1082,53 @@
     "sent_income_deleted": "{{name}} deleted the sent income: {{description}}",
     "sent_income_delete_request": "{{fromDisplayName}} requests to delete the sent income: {{description}}",
     "income_claim_added": "{{fromDisplayName}} registered that they owe you: {{description}}",
-    "external_participant_joined": "{{participantDisplayName}} joined your shared expense: {{description}}"
+    "external_participant_joined": "{{participantDisplayName}} joined your shared expense: {{description}}",
+    "readAll": "Read all",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "friends": "Friends"
+    },
+    "groups": {
+      "today": "Today",
+      "week": "This week",
+      "earlier": "Earlier"
+    },
+    "newTag": "New",
+    "unreadA11y": "Unread",
+    "requestAccepted": "You're now friends",
+    "accept": "Accept",
+    "acceptA11y": "Accept {{name}}'s request",
+    "later": "Not now",
+    "laterToast": "The request stays in My friends › Requests",
+    "deleted": "Notification deleted",
+    "deleteShort": "Delete",
+    "actionError": "Couldn't complete it. Please try again.",
+    "loading": "Loading notifications",
+    "emptyUnread": "You're all caught up",
+    "emptyUnreadSub": "You have no unread notifications.",
+    "swipeHint": "Swipe left to delete",
+    "pushBanner": {
+      "title": "Turn on alerts to stay informed even when Spendia is closed",
+      "cta": "Turn on alerts",
+      "hint": "Opens Profile › Alerts",
+      "dismiss": "Hide this notice"
+    }
   },
   "whatsNew": {
     "version": "What’s new · v{{version}}",
     "title": "What’s new?",
     "subtitle": "Here’s what changed in Spendia.",
     "dismiss": "Got it",
-    "free": {
-      "title": "Spendia is now free",
-      "item1": "Every feature is available to you, with no plans or payments"
+    "push": {
+      "title": "Spendia lets you know in time",
+      "item1": "Turn on alerts in Profile › Alerts: card closing dates, fixed expenses, budgets and friends",
+      "item2": "On iPhone, add Spendia to your Home Screen first"
     },
-    "security": {
-      "title": "Your account, better protected",
-      "item1": "The PIN recovery code now has 6 digits",
-      "item2": "Recovering your PIN on spendia.co works again"
+    "account": {
+      "title": "Your account, better organized",
+      "item1": "Profile brings together your space, preferences, security and help",
+      "item2": "Notifications grouped by day, with filters"
     },
     "newLogo": {
       "title": "Spendia has a new logo",
@@ -2314,5 +2360,134 @@
     },
     "disclaimer": "This is a simulation: it doesn't create or change any transaction, and what you adjust here is saved only for this screen.",
     "manualNote": "You're using a manual rate. «My salary» keeps the official TRM."
+  },
+  "notifSettings": {
+    "loading": "Loading",
+    "done": "Done",
+    "title": "Alerts",
+    "subtitle": "What Spendia can alert you about on {{device}}.",
+    "saveError": "Couldn't save the change. Please try again.",
+    "enableError": "Couldn't turn on alerts. Please try again.",
+    "enabledToast": "Alerts turned on",
+    "disabledToast": "Alerts turned off on {{device}}",
+    "turnOff": "Turn off alerts on {{device}}",
+    "turnOffHint": "What's already in Notifications inside the app stays the same.",
+    "iosVersionNote": "On iPhone it needs iOS 16.4 or later. Check your version in Settings › General › About.",
+    "device": {
+      "iphone": "this iPhone",
+      "generic": "this device"
+    },
+    "unavailable": {
+      "title": "Alerts aren't available yet",
+      "text": "We're finishing them up. Once they're ready, you'll turn them on right here."
+    },
+    "unsupported": {
+      "title": "This browser can't receive alerts",
+      "text": "Open Spendia in an up-to-date Chrome, Edge, Firefox or Safari to get alerts even when the app is closed."
+    },
+    "install": {
+      "title": "Get alerts on your iPhone",
+      "text": "For Spendia to alert you about card cutoffs, budgets and shared expenses, first add it to your Home Screen.",
+      "stepsLabel": "Steps on iPhone",
+      "step1Title": "In Safari, tap Share",
+      "step1Text": "Scroll down, choose “Add to Home Screen”, then tap Add.",
+      "keyShare": "Share",
+      "keyAdd": "Add to Home Screen",
+      "step2Title": "Open Spendia from its icon",
+      "step2Text": "The one on your Home Screen, not from Safari. That way iPhone treats it as an app.",
+      "step3Title": "Tap “Turn on alerts”, then “Allow”",
+      "step3Text": "You'll find it in Profile › Alerts. You choose which ones and at what time."
+    },
+    "denied": {
+      "title": "Alerts are blocked",
+      "textIos": "You chose “Don't Allow”. iPhone only lets you change it in its Settings.",
+      "textWeb": "You chose “Block”. The browser only lets you change it in the site settings.",
+      "ios1Title": "Open Settings on your iPhone",
+      "ios1Text": "The grey gear app.",
+      "ios2Title": "Tap Notifications › Spendia",
+      "ios2Text": "It's in the list of apps.",
+      "ios3Title": "Turn on “Allow Notifications”",
+      "ios3Text": "Come back to Spendia and choose which alerts you want.",
+      "web1Title": "Tap the icon next to the address",
+      "web1Text": "The lock or settings icon, to the left of spendia.co.",
+      "web2Title": "Set Notifications to “Allow”",
+      "web2Text": "Reload Spendia and go back to Profile › Alerts."
+    },
+    "ready": {
+      "title": "Turn on alerts",
+      "text": "Spendia lets you know before something slips by. You choose which ones and when; turn them off anytime.",
+      "examples": "Alert examples",
+      "ex1Title": "Your card's cutoff is tomorrow",
+      "ex1Text": "The day before the cutoff and on the cutoff day",
+      "ex2Title": "You've used 80% of Food",
+      "ex2Text": "Before you go over budget",
+      "ex3Title": "A friend shared an expense",
+      "ex3Text": "Requests and shared expenses",
+      "cta": "Turn on alerts",
+      "later": "Not now"
+    },
+    "status": {
+      "on": "Alerts are on",
+      "onSub": "On {{device}}"
+    },
+    "test": {
+      "button": "Try it",
+      "hint": "Shows a sample alert on this device",
+      "title": "This is how Spendia alerts look",
+      "body": "We'll let you know about cutoffs, budgets and shared expenses.",
+      "error": "Couldn't show the test alert."
+    },
+    "groups": {
+      "what": "What we alert you about",
+      "when": "When"
+    },
+    "types": {
+      "cards": {
+        "label": "Credit cards",
+        "desc": "The day before the cutoff and on the cutoff day"
+      },
+      "fixed": {
+        "label": "Fixed expenses due",
+        "desc": "On the day each one is due"
+      },
+      "budget": {
+        "label": "Budgets",
+        "desc": "When you reach 80% and when you go over"
+      },
+      "friends": {
+        "label": "Friends and shared",
+        "desc": "Requests, shared expenses and income sent to you"
+      },
+      "goals": {
+        "label": "Goals",
+        "desc": "Monthly reminder to contribute"
+      },
+      "weekly": {
+        "label": "Weekly summary",
+        "desc": "On Sundays: how much you spent and on what"
+      }
+    },
+    "hour": {
+      "label": "Reminder time",
+      "desc": "Cards, fixed expenses and goals",
+      "sheetDesc": "Card, fixed expense and goal reminders arrive at this time."
+    },
+    "quiet": {
+      "label": "Do Not Disturb",
+      "descOn": "From {{from}} to {{to}} we hold them for later",
+      "descOff": "Alerts arrive at any time",
+      "range": "Do Not Disturb hours",
+      "sheetDesc": "Nothing reaches you during these hours; we'll tell you what happened when they end.",
+      "from": "From",
+      "to": "Until"
+    },
+    "short": {
+      "enabled": "On",
+      "ready": "Not turned on",
+      "denied": "Blocked in Settings",
+      "install": "Add Spendia to your Home Screen",
+      "unsupported": "Not available in this browser",
+      "unavailable": "Coming soon"
+    }
   }
 }

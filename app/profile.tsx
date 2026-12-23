@@ -6,27 +6,31 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Pressable,
   Image,
   Modal,
   TextInput,
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import AppIcon, { AppIconName } from '../components/AppIcon';
+import AppIcon from '../components/AppIcon';
 import { useState, useRef, useEffect } from 'react';
 import { Animated } from 'react-native';
 import { useAuthStore } from '../store/authStore';
 import { useTheme } from '../context/ThemeContext';
-import { accentInk } from '../utils/contrast';
-import { signOut, updateDisplayName, changePin } from '../hooks/useAuth';
+import { accentInk, readableTint } from '../utils/contrast';
+import { signOut, updateDisplayName, changePin, deleteMyAccount, reauthMethod } from '../hooks/useAuth';
 import { ThemeMode } from '../context/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES, changeLanguage } from '../config/i18n';
 import AppHeader from '../components/AppHeader';
+import AppButton from '../components/AppButton';
+import BottomSheet from '../components/BottomSheet';
+import PinInput from '../components/PinInput';
+import { GroupHeader, RowDivider, SettingsCard, SettingsRow } from '../components/SettingsList';
 import { router } from 'expo-router';
 import { goBack } from '../utils/nav';
 import { avatarUrl } from '../utils/avatarUrl';
@@ -37,78 +41,15 @@ import ScreenTransition, { ScreenTransitionRef } from '../components/ScreenTrans
 import { Fonts } from '../config/fonts';
 import { getUserProfile, updateUserDisplayName } from '../hooks/useUserProfile';
 import { useFriends } from '../hooks/useFriends';
+import { useCards } from '../hooks/useCards';
+import { usePushNotifications, disablePushOnThisDevice, type PushStatus } from '../hooks/usePushNotifications';
+import { buildUserExport, downloadJson } from '../utils/exportUserData';
 import * as Clipboard from 'expo-clipboard';
 import { useToast } from '../context/ToastContext';
 import { useFlags } from '../context/FeatureFlagsContext';
 import appConfig from '../app.json';
 
-
-// ── Icon chip con glow — firma Aurora Ledger ───────────────────────────────
-function RowIconChip({ name, color }: { name: AppIconName; color: string }) {
-  const { isDark } = useTheme();
-  return (
-    <View
-      style={[
-        styles.iconChip,
-        { backgroundColor: color + '1E' },
-        isDark && (Platform.OS === 'web'
-          ? ({ boxShadow: `0 0 18px ${color}44` } as any)
-          : { shadowColor: color, shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } }),
-      ]}
-    >
-      <AppIcon name={name} size={18} color={color} />
-    </View>
-  );
-}
-
-// ── Kicker de sección — uppercase + línea divisora ───────────────────────────
-function GroupHeader({ label }: { label: string }) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.grp}>
-      <Text style={[styles.grpText, { color: colors.textTertiary }]}>{label.toUpperCase()}</Text>
-      <View style={[styles.grpLine, { backgroundColor: colors.border }]} />
-    </View>
-  );
-}
-
-// ── Fila de opción individual ────────────────────────────────────────────────
-interface OptionRowProps {
-  icon: AppIconName;
-  label: string;
-  value?: string;
-  color?: string;
-  badge?: number;
-  isLast?: boolean;
-  onPress: () => void;
-}
-
-function OptionItem({ icon, label, value, color, badge, isLast, onPress }: OptionRowProps) {
-  const { colors } = useTheme();
-  const iconColor = color ?? colors.primary;
-  return (
-    <>
-      <TouchableOpacity style={styles.optionRow} onPress={onPress} activeOpacity={0.7}>
-        <RowIconChip name={icon} color={iconColor} />
-        <View style={styles.optionMeta}>
-          <Text style={[styles.optionLabel, { color: colors.textPrimary }]}>{label}</Text>
-          {value ? (
-            <Text style={[styles.optionValue, { color: colors.textTertiary }]} numberOfLines={1} ellipsizeMode="tail">
-              {value}
-            </Text>
-          ) : null}
-        </View>
-        {badge ? (
-          <View style={[styles.optionBadge, { backgroundColor: colors.error }]}>
-            <Text style={styles.optionBadgeText}>{badge}</Text>
-          </View>
-        ) : null}
-        <AppIcon name="chevron-forward" size={14} color={colors.textTertiary} />
-      </TouchableOpacity>
-      {!isLast && <View style={[styles.optionDivider, { backgroundColor: colors.border }]} />}
-    </>
-  );
-}
+const IS_WEB = Platform.OS === 'web';
 
 // ── Modal cambiar PIN (3 pasos) ─────────────────────────────────────────────
 type PinStep = 'current' | 'new' | 'confirm';
@@ -346,11 +287,190 @@ const DIALOG_CLOSED: DialogState = {
   primaryLabel: 'OK', onPrimary: () => {},
 };
 
+// ── Hoja: Apariencia (tema + paleta) ────────────────────────────────────────
+function AppearanceSheet({ visible, onClose, paletteLabel }: { visible: boolean; onClose: () => void; paletteLabel: string }) {
+  const { colors, themeMode, setThemeMode, isDark } = useTheme();
+  const { t } = useTranslation();
+  const modes: ThemeMode[] = ['system', 'light', 'dark'];
+  const onInk = isDark ? colors.background : '#FFFFFF';
+  return (
+    <BottomSheet visible={visible} onClose={onClose} title={t('profile.appearance.title')}>
+      <Text style={[styles.sheetLabel, { color: colors.textSecondary }]}>{t('profile.appearance.theme')}</Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('profile.appearance.theme')}
+        style={[styles.seg, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border }]}>
+        {modes.map((m) => {
+          const on = themeMode === m;
+          return (
+            <Pressable
+              key={m}
+              onPress={() => setThemeMode(m)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              style={[styles.segBtn, on && { backgroundColor: colors.textPrimary }]}
+            >
+              <Text style={[styles.segText, { color: on ? onInk : readableTint(colors.textSecondary, colors.surfaceSecondary) }]}>{t(`profile.theme.${m}`)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={[styles.sheetLabel, { color: colors.textSecondary }]}>{t('profile.appearance.palette')}</Text>
+      <SettingsCard>
+        <SettingsRow
+          icon="color-palette-outline"
+          label={paletteLabel}
+          value={t('profile.appearance.paletteHint')}
+          onPress={() => { onClose(); router.push('/personalization'); }}
+        />
+      </SettingsCard>
+      <AppButton label={t('profile.appearance.done')} onPress={onClose} style={{ marginTop: 8 }} />
+    </BottomSheet>
+  );
+}
+
+// ── Hoja: Privacidad y términos ─────────────────────────────────────────────
+function LegalSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  const go = (path: '/privacy' | '/terms') => { onClose(); router.push(path); };
+  return (
+    <BottomSheet visible={visible} onClose={onClose} title={t('profile.legal.title')}>
+      <SettingsCard>
+        <SettingsRow icon="shield-checkmark-outline" label={t('profile.legal.privacy')} onPress={() => go('/privacy')} />
+        <RowDivider />
+        <SettingsRow icon="document-text-outline" label={t('profile.legal.terms')} onPress={() => go('/terms')} />
+      </SettingsCard>
+    </BottomSheet>
+  );
+}
+
+// ── Hoja: Descargar mis datos (solo web) ────────────────────────────────────
+function DownloadSheet({ visible, onClose, uid }: { visible: boolean; onClose: () => void; uid: string }) {
+  const { t } = useTranslation();
+  const { showToast } = useToast();
+  const [busy, setBusy] = useState(false);
+
+  const handle = async () => {
+    setBusy(true);
+    try {
+      const data = await buildUserExport(uid, appConfig.expo.version);
+      const day = new Date().toISOString().slice(0, 10);
+      downloadJson(data, `spendia-datos-${day}.json`);
+      showToast(t('profile.download.ready'), 'success');
+      onClose();
+    } catch {
+      showToast(t('profile.download.error'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <BottomSheet visible={visible} onClose={onClose} dismissable={!busy} title={t('profile.download.title')} description={t('profile.download.desc')}>
+      <AppButton label={t('profile.download.cta')} icon="download-outline" onPress={handle} loading={busy} style={{ marginTop: 8 }} />
+      <AppButton label={t('common.cancel')} variant="secondary" onPress={onClose} disabled={busy} />
+    </BottomSheet>
+  );
+}
+
+// ── Hoja: Borrar mi cuenta ──────────────────────────────────────────────────
+function DeleteAccountSheet({ visible, onClose, onDownload, uid }: {
+  visible: boolean; onClose: () => void; onDownload?: () => void; uid: string;
+}) {
+  const { colors } = useTheme();
+  const { t } = useTranslation();
+  const { showToast } = useToast();
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const method = reauthMethod();
+  const ready = method === 'google' || (method === 'pin' && isPinComplete(pin));
+
+  useEffect(() => { if (visible) { setPin(''); setError(''); setBusy(false); } }, [visible]);
+
+  // Sin await antes de `deleteMyAccount`: con Google abre un popup, y el
+  // navegador lo bloquea si se pierde el gesto del toque.
+  const handle = () => {
+    if (!ready || busy) return;
+    setBusy(true);
+    setError('');
+    deleteMyAccount(method === 'pin' ? pin : undefined)
+      .then(async () => {
+        await disablePushOnThisDevice(uid).catch(() => {});
+        await signOut().catch(() => {});
+        onClose();
+        router.replace('/(auth)/login' as never);
+        showToast(t('profile.delete.done'), 'success');
+      })
+      .catch((e: { code?: string }) => {
+        setBusy(false);
+        const code = e?.code ?? '';
+        if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+          setPin('');
+          setError(t('profile.delete.wrongPin'));
+        } else if (code === 'auth/too-many-requests') {
+          setError(t('profile.delete.tooMany'));
+        } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          // El usuario cerró el popup de Google: no es un error.
+        } else {
+          setError(t('profile.delete.error'));
+        }
+      });
+  };
+
+  const items = [t('profile.delete.item1'), t('profile.delete.item2'), t('profile.delete.item3')];
+  const errInk = readableTint(colors.error, colors.surface);
+
+  return (
+    <BottomSheet visible={visible} onClose={onClose} dismissable={!busy} title={t('profile.delete.title')} description={t('profile.delete.desc')}>
+      <View style={[styles.warnList, { backgroundColor: colors.errorLight }]}>
+        {items.map((it) => (
+          <View key={it} style={styles.warnItem}>
+            <AppIcon name="close" size={16} color={readableTint(colors.error, colors.errorLight)} />
+            <Text style={[styles.warnText, { color: colors.textPrimary }]}>{it}</Text>
+          </View>
+        ))}
+      </View>
+      {onDownload ? (
+        <AppButton label={t('profile.delete.downloadFirst')} icon="download-outline" variant="ghost" onPress={onDownload} disabled={busy} />
+      ) : null}
+
+      {method === 'pin' && (
+        <>
+          <Text style={[styles.pinLabel, { color: colors.textPrimary }]}>{t('profile.delete.pinLabel')}</Text>
+          <PinInput value={pin} onChange={(v) => { setPin(v); if (error) setError(''); }} error={!!error} grouped />
+        </>
+      )}
+      {method === 'google' && (
+        <Text style={[styles.pinHint, { color: colors.textSecondary }]}>{t('profile.delete.googleHint')}</Text>
+      )}
+      {method === 'none' && (
+        <Text style={[styles.pinHint, { color: colors.textSecondary }]}>{t('profile.delete.noMethod')}</Text>
+      )}
+      {error ? <Text accessibilityLiveRegion="polite" style={[styles.pinError, { color: errInk }]}>{error}</Text> : null}
+
+      <AppButton label={t('profile.delete.confirm')} variant="danger" onPress={handle} disabled={!ready} loading={busy} style={{ marginTop: 6 }} />
+      <AppButton label={t('common.cancel')} variant="secondary" onPress={onClose} disabled={busy} />
+    </BottomSheet>
+  );
+}
+
+const PUSH_LABEL: Record<PushStatus, string> = {
+  checking: '',
+  unavailable: 'notifSettings.short.unavailable',
+  'needs-install': 'notifSettings.short.install',
+  unsupported: 'notifSettings.short.unsupported',
+  denied: 'notifSettings.short.denied',
+  ready: 'notifSettings.short.ready',
+  enabled: 'notifSettings.short.enabled',
+};
+
 // ── Pantalla principal ──────────────────────────────────────────────────────
 export default function ProfileScreen() {
   const { user, setUser } = useAuthStore();
-  const { incomingRequests } = useFriends(user?.uid ?? '');
-  const { colors, themeMode, setThemeMode, isDark, paletteId, customPalettes } = useTheme();
+  const uid = user?.uid ?? '';
+  const { incomingRequests, acceptedFriends, loading: friendsLoading } = useFriends(uid);
+  const { cards, loading: cardsLoading } = useCards(uid);
+  const push = usePushNotifications(uid);
+  const { colors, themeMode, isDark, paletteId, customPalettes } = useTheme();
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const { flags } = useFlags();
@@ -373,6 +493,7 @@ export default function ProfileScreen() {
   const [editNameLoading, setEditNameLoading] = useState(false);
   const [changePinVisible, setChangePinVisible] = useState(false);
   const [langVisible, setLangVisible] = useState(false);
+  const [sheet, setSheet] = useState<'look' | 'legal' | 'download' | 'delete' | null>(null);
   const [dialog, setDialog] = useState<DialogState>(DIALOG_CLOSED);
   const [userName, setUserName] = useState<string>('');
   const [fullName, setFullName] = useState<string>('');
@@ -393,17 +514,12 @@ export default function ProfileScreen() {
 
   const closeDialog = () => setDialog((d) => ({ ...d, visible: false }));
 
-  const showInfo = (title: string, description: string | ReactNode) =>
-    setDialog({ visible: true, type: 'info', title, description, primaryLabel: t('common.understood'), onPrimary: closeDialog });
-
-  const showError = (title: string, description: string | ReactNode) =>
-    setDialog({ visible: true, type: 'error', title, description, primaryLabel: t('common.close'), onPrimary: closeDialog });
-
   const showSuccess = (title: string, description: string | ReactNode) =>
     setDialog({ visible: true, type: 'success', title, description, primaryLabel: t('common.great'), onPrimary: closeDialog });
 
-  const profileDisplayName = fullName || user?.displayName || 'Usuario';
+  const profileDisplayName = fullName || user?.displayName || t('profile.defaultName');
   const photoUrl = user?.photoURL;
+  const method = reauthMethod();
 
   const themeLabels: Record<ThemeMode, string> = {
     system: t('profile.theme.system'),
@@ -411,14 +527,13 @@ export default function ProfileScreen() {
     dark: t('profile.theme.dark'),
   };
 
-  const cycleTheme = () => {
-    const next: Record<ThemeMode, ThemeMode> = { system: 'light', light: 'dark', dark: 'system' };
-    setThemeMode(next[themeMode]);
-  };
-
   const currentLang = LANGUAGES.find((l) => l.code === i18n.language) ?? LANGUAGES[0];
 
-  const handleLanguage = () => setLangVisible(true);
+  const openEditName = () => {
+    setNameInput(fullName || user?.displayName || '');
+    setNameInputError('');
+    setEditNameVisible(true);
+  };
 
   const handleSaveName = async () => {
     const trimmed = nameInput.trim();
@@ -432,6 +547,7 @@ export default function ProfileScreen() {
       await updateDisplayName(trimmed);
       if (user) await updateUserDisplayName(user.uid, trimmed);
       if (user) setUser({ ...user, displayName: trimmed });
+      setFullName(trimmed);
       setEditNameVisible(false);
       showSuccess(t('profile.editName.success.title'), t('profile.editName.success.desc'));
     } catch {
@@ -455,7 +571,15 @@ export default function ProfileScreen() {
       ),
       primaryLabel: t('profile.signOut.confirm'),
       secondaryLabel: t('common.cancel'),
-      onPrimary: () => { closeDialog(); signOut(); },
+      onPrimary: () => {
+        closeDialog();
+        // Este dispositivo deja de recibir avisos de una cuenta que ya no está abierta
+        // en él. Sin red eso no termina nunca: a los 3 s se cierra la sesión igual.
+        Promise.race([
+          disablePushOnThisDevice(uid).catch(() => {}),
+          new Promise((r) => setTimeout(r, 3000)),
+        ]).finally(() => signOut());
+      },
       onSecondary: closeDialog,
     });
   };
@@ -487,16 +611,13 @@ export default function ProfileScreen() {
         elevation: 3,
       };
 
-  // Shadow para option cards
-  const cardShadow = Platform.OS === 'web'
-    ? ({ boxShadow: isDark ? `0 2px 14px -4px ${colors.primary}22` : `0 2px 10px -3px rgba(0,0,0,0.06)` } as any)
-    : {
-        shadowColor: colors.primary,
-        shadowOpacity: isDark ? 0.10 : 0.05,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 3 },
-        elevation: 2,
-      };
+  const chipInk = accentInk(colors, 'primary', colors.primaryLight);
+  // Ninguna cifra antes de tenerla: con la lista aún vacía decía «0 tarjetas».
+  const friendsValue = friendsLoading ? '' : [
+    t('profile.space.friendsCount', { count: acceptedFriends.length }),
+    incomingRequests.length ? t('profile.space.requestsCount', { count: incomingRequests.length }) : '',
+  ].filter(Boolean).join(' · ');
+  const pushLabel = PUSH_LABEL[push.status] ? t(PUSH_LABEL[push.status]) : '';
 
   return (
     <ScreenTransition ref={transitionRef}>
@@ -508,14 +629,14 @@ export default function ProfileScreen() {
         style={scrollFadeMask(0, 0)} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
         {/* ── Hero card de perfil ─────────────────────────────────────── */}
-        <View style={[
-          styles.profileCard,
-          {
-            backgroundColor: colors.surface,
-            borderColor: colors.primary + '20',
-          },
-          heroCardShadow,
-        ]}>
+        <View
+          accessibilityLabel={t('profile.heroLabel')}
+          style={[
+            styles.profileCard,
+            { backgroundColor: colors.surface, borderColor: colors.primary + '20' },
+            heroCardShadow,
+          ]}
+        >
           {/* Gradiente de fondo — corner approach (seguro con overflow:hidden) */}
           <LinearGradient
             colors={[colors.primary + (isDark ? '28' : '1C'), colors.tertiary + (isDark ? '12' : '08'), 'transparent']}
@@ -524,23 +645,11 @@ export default function ProfileScreen() {
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Fila principal: avatar a la izquierda, identidad a la derecha —
-              compacto, sin el aire muerto del layout centrado anterior */}
           <View style={styles.profileTopRow}>
             <View style={styles.avatarSection}>
               {/* Halo blob — sin blur, solo tinte circular (evita bug overflow:hidden en web) */}
-              <View style={[styles.avatarHalo, {
-                backgroundColor: colors.primary + (isDark ? '18' : '0C'),
-              }]} />
-
-              {/* Ring del avatar */}
-              <View style={[
-                styles.avatarRing,
-                {
-                  borderColor: colors.primary + '55',
-                  backgroundColor: colors.surface,
-                },
-              ]}>
+              <View style={[styles.avatarHalo, { backgroundColor: colors.primary + (isDark ? '18' : '0C') }]} />
+              <View style={[styles.avatarRing, { borderColor: colors.primary + '55', backgroundColor: colors.surface }]}>
                 {photoUrl ? (
                   <Image source={{ uri: avatarUrl(photoUrl, 60) }} style={styles.avatar} />
                 ) : (
@@ -552,14 +661,7 @@ export default function ProfileScreen() {
             </View>
 
             <View style={styles.profileMeta}>
-              <Text
-                style={[
-                  styles.profileName,
-                  { color: colors.textPrimary, fontFamily: Fonts.bold },
-                ]}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
+              <Text style={[styles.profileName, { color: colors.textPrimary, fontFamily: Fonts.bold }]} numberOfLines={1} ellipsizeMode="tail">
                 {profileDisplayName}
               </Text>
               {user?.email ? (
@@ -568,135 +670,141 @@ export default function ProfileScreen() {
                 </Text>
               ) : null}
             </View>
+
+            <Pressable
+              onPress={openEditName}
+              accessibilityRole="button"
+              accessibilityLabel={t('profile.editName.label')}
+              style={({ pressed }) => [styles.editBtn, pressed && { backgroundColor: colors.surfaceSecondary }]}
+            >
+              <AppIcon name="pencil-outline" size={18} color={chipInk} />
+            </Pressable>
           </View>
 
-          {/* Chips */}
           <View style={styles.profileChipsRow}>
             {userName ? (
               <TouchableOpacity
                 style={[styles.userNameChip, { backgroundColor: colors.primaryLight, borderColor: colors.primary + '50' }]}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t('profile.copyUserName', { userName })}
                 onPress={async () => {
                   await Clipboard.setStringAsync(userName);
                   showToast(t('profile.userNameCopied'), 'success');
                 }}
               >
-                <Text style={[styles.userNameChipAt, { color: accentInk(colors, 'primary', colors.primaryLight) }]}>@</Text>
-                <Text style={[styles.userNameChipText, { color: accentInk(colors, 'primary', colors.primaryLight) }]}>{userName}</Text>
-                <AppIcon name="copy-outline" size={12} color={accentInk(colors, 'primary', colors.primaryLight)} style={{ marginLeft: 4 }} />
+                <Text style={[styles.userNameChipAt, { color: chipInk }]}>@</Text>
+                <Text style={[styles.userNameChipText, { color: chipInk }]}>{userName}</Text>
+                <AppIcon name="copy-outline" size={12} color={chipInk} style={{ marginLeft: 4 }} />
               </TouchableOpacity>
             ) : null}
             <View style={[styles.providerBadge, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <AppIcon name="mail-outline" size={12} color={colors.textSecondary} />
+              <AppIcon name={method === 'google' ? 'logo-google' : 'mail-outline'} size={12} color={colors.textSecondary} />
               <Text style={[styles.providerText, { color: colors.textSecondary }]}>
-                {t('profile.providerEmail')}
+                {method === 'google' ? t('profile.providerGoogle') : t('profile.providerEmail')}
               </Text>
             </View>
           </View>
         </View>
 
-        {/* ── SOCIAL ─────────────────────────────────────────────────── */}
-        {flags.friendsEnabled && (
+        {/* ── TU ESPACIO ─────────────────────────────────────────────── */}
+        {(flags.cardsEnabled || flags.friendsEnabled) && (
           <>
-            <GroupHeader label={t('profile.friends.section')} />
-            <View style={[styles.optionCard, { backgroundColor: colors.surface, borderColor: colors.primary + '24' }, cardShadow]}>
-              <OptionItem
-                icon="people-outline"
-                label={t('profile.friends.label')}
-                badge={incomingRequests.length || undefined}
-                isLast
-                onPress={() => router.push('/friends')}
-              />
-            </View>
+            <GroupHeader label={t('profile.sections.space')} />
+            <SettingsCard>
+              {flags.cardsEnabled && (
+                <SettingsRow
+                  icon="card-outline"
+                  label={t('profile.cards.label')}
+                  value={cardsLoading ? '' : t('profile.space.cardsCount', { count: cards.length })}
+                  onPress={() => router.push('/cards')}
+                />
+              )}
+              {flags.cardsEnabled && flags.friendsEnabled && <RowDivider />}
+              {flags.friendsEnabled && (
+                <SettingsRow
+                  icon="people-outline"
+                  label={t('profile.friends.label')}
+                  value={friendsValue}
+                  badge={incomingRequests.length || undefined}
+                  onPress={() => router.push('/friends')}
+                />
+              )}
+            </SettingsCard>
           </>
         )}
-
-        {/* ── CUENTA ─────────────────────────────────────────────────── */}
-        <GroupHeader label={t('profile.sections.account')} />
-        <View style={[styles.optionCard, { backgroundColor: colors.surface, borderColor: colors.primary + '24' }, cardShadow]}>
-          <OptionItem
-            icon="person-outline"
-            label={t('profile.editName.label')}
-            value={user?.displayName ?? ''}
-            onPress={() => { setNameInput(user?.displayName ?? ''); setNameInputError(''); setEditNameVisible(true); }}
-          />
-          <OptionItem
-            icon="lock-closed-outline"
-            label={t('profile.changePin.label')}
-            onPress={() => setChangePinVisible(true)}
-          />
-          <OptionItem
-            icon="mail-outline"
-            label={t('profile.email.label')}
-            value={user?.email ?? ''}
-            isLast
-            onPress={() => showInfo(
-              t('profile.email.dialog.title'),
-              t('profile.email.dialog.pin'),
-            )}
-          />
-        </View>
 
         {/* ── PREFERENCIAS ───────────────────────────────────────────── */}
         <GroupHeader label={t('profile.sections.preferences')} />
-        <View style={[styles.optionCard, { backgroundColor: colors.surface, borderColor: colors.primary + '24' }, cardShadow]}>
-          <OptionItem
-            icon={isDark ? 'moon-outline' : 'sunny-outline'}
-            label={t('profile.theme.label')}
-            value={themeLabels[themeMode]}
-            onPress={cycleTheme}
+        <SettingsCard>
+          <SettingsRow
+            icon="notifications-outline"
+            label={t('profile.notif.label')}
+            value={pushLabel}
+            onPress={() => router.push('/notification-settings')}
           />
-          <OptionItem
+          <RowDivider />
+          <SettingsRow
             icon="color-palette-outline"
-            label={t('profile.palette.label')}
-            value={paletteLabel}
-            onPress={() => router.push('/personalization')}
+            label={t('profile.appearance.label')}
+            value={`${themeLabels[themeMode]} · ${paletteLabel}`}
+            onPress={() => setSheet('look')}
           />
-          <OptionItem
+          <RowDivider />
+          <SettingsRow
             icon="language-outline"
             label={t('profile.language.label')}
-            value={`${currentLang.flag} ${currentLang.label}`}
-            isLast
-            onPress={handleLanguage}
+            value={`${currentLang.flag} ${t(`profile.language.names.${currentLang.code}`)}`}
+            onPress={() => setLangVisible(true)}
           />
-        </View>
+        </SettingsCard>
 
-        {/* ── MIS TARJETAS ───────────────────────────────────────────── */}
-        {flags.cardsEnabled && (
-          <>
-            <GroupHeader label={t('profile.cards.section')} />
-            <View style={[styles.optionCard, { backgroundColor: colors.surface, borderColor: colors.primary + '24' }, cardShadow]}>
-              <OptionItem
-                icon="card-outline"
-                label={t('profile.cards.label')}
-                isLast
-                onPress={() => router.push('/cards')}
+        {/* ── SEGURIDAD Y DATOS ──────────────────────────────────────── */}
+        <GroupHeader label={t('profile.sections.security')} />
+        <SettingsCard>
+          {method === 'pin' && (
+            <>
+              <SettingsRow icon="lock-closed-outline" label={t('profile.changePin.label')} onPress={() => setChangePinVisible(true)} />
+              <RowDivider />
+            </>
+          )}
+          {IS_WEB && (
+            <>
+              <SettingsRow
+                icon="download-outline"
+                label={t('profile.download.label')}
+                value={t('profile.download.value')}
+                onPress={() => setSheet('download')}
               />
-            </View>
-          </>
-        )}
+              <RowDivider />
+            </>
+          )}
+          <SettingsRow icon="shield-checkmark-outline" label={t('profile.legal.label')} onPress={() => setSheet('legal')} />
+        </SettingsCard>
 
-
-        {/* ── SOPORTE ────────────────────────────────────────────────── */}
-        <GroupHeader label={t('profile.sections.support')} />
-        <View style={[styles.optionCard, { backgroundColor: colors.surface, borderColor: colors.primary + '24' }, cardShadow]}>
-          <OptionItem
+        {/* ── AYUDA ──────────────────────────────────────────────────── */}
+        <GroupHeader label={t('profile.sections.help')} />
+        <SettingsCard>
+          <SettingsRow
             icon="help-circle-outline"
             label={t('profile.faq.label')}
-            isLast
+            value={t('profile.faq.value')}
             onPress={() => router.push('/support')}
           />
-        </View>
+        </SettingsCard>
 
-        {/* ── Cerrar sesión ───────────────────────────────────────────── */}
-        <TouchableOpacity
-          style={[styles.signOutButton, { backgroundColor: colors.errorLight, borderColor: colors.error + '30', borderWidth: 1 }]}
-          onPress={handleSignOut}
-          activeOpacity={0.8}
-        >
-          <AppIcon name="log-out-outline" size={18} color={colors.error} />
-          <Text style={[styles.signOutText, { color: colors.error }]}>{t('profile.signOut.button')}</Text>
-        </TouchableOpacity>
+        {/* ── Cuenta: cerrar sesión y borrar ──────────────────────────── */}
+        <View style={styles.accActions}>
+          <AppButton label={t('profile.signOut.button')} icon="log-out-outline" variant="secondary" onPress={handleSignOut} />
+          <Pressable
+            onPress={() => setSheet('delete')}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.7 }]}
+          >
+            <AppIcon name="trash-outline" size={16} color={readableTint(colors.error, colors.background)} />
+            <Text style={[styles.deleteText, { color: readableTint(colors.error, colors.background) }]}>{t('profile.delete.button')}</Text>
+          </Pressable>
+        </View>
 
         <Text style={[styles.version, { color: colors.textTertiary }]}>{t('profile.version', { version: appConfig.expo.version })}</Text>
       </ScrollView>
@@ -734,6 +842,16 @@ export default function ProfileScreen() {
         t={t}
       />
 
+      <AppearanceSheet visible={sheet === 'look'} onClose={() => setSheet(null)} paletteLabel={paletteLabel} />
+      <LegalSheet visible={sheet === 'legal'} onClose={() => setSheet(null)} />
+      {IS_WEB && <DownloadSheet visible={sheet === 'download'} onClose={() => setSheet(null)} uid={uid} />}
+      <DeleteAccountSheet
+        visible={sheet === 'delete'}
+        onClose={() => setSheet(null)}
+        onDownload={IS_WEB ? () => setSheet('download') : undefined}
+        uid={uid}
+      />
+
       {/* Dialog global */}
       <AppDialog
         visible={dialog.visible}
@@ -756,32 +874,11 @@ const styles = StyleSheet.create({
   scroll: {
     paddingHorizontal: 20,
     paddingTop: 20,
-    paddingBottom: 24,
+    paddingBottom: 32,
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
   },
-
-  // ── Icon chip ─────────────────────────────────────────────────────────────
-  iconChip: {
-    width: 40,
-    height: 40,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  // ── Group header ──────────────────────────────────────────────────────────
-  grp: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 8,
-    marginBottom: 10,
-    paddingHorizontal: 2,
-  },
-  grpText: { fontSize: 11, fontFamily: Fonts.bold, letterSpacing: 1.6 },
-  grpLine: { flex: 1, height: 1 },
 
   // ── Profile hero card — horizontal compacto: avatar izq + identidad der ──
   profileCard: {
@@ -789,126 +886,46 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
     position: 'relative',
-    marginBottom: 20,
+    marginBottom: 2,
     padding: 16,
   },
-  profileTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  avatarSection: {
-    position: 'relative',
-  },
+  profileTopRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatarSection: { position: 'relative' },
   // Halo circular detrás del avatar: sin blur, solo color translúcido (seguro en overflow:hidden)
-  avatarHalo: {
-    position: 'absolute',
-    top: -8,
-    left: -8,
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-  },
-  avatarRing: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    borderWidth: 2.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  avatarHalo: { position: 'absolute', top: -8, left: -8, width: 84, height: 84, borderRadius: 42 },
+  avatarRing: { width: 68, height: 68, borderRadius: 34, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
   avatar: { width: 60, height: 60, borderRadius: 30 },
-  avatarFallback: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  profileMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  profileName: {
-    fontSize: 19,
-    includeFontPadding: false,
-  },
-  profileEmail: {
-    fontSize: 12.5,
-    fontFamily: Fonts.regular,
-    marginTop: 2,
-  },
-  profileChipsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 14,
-    flexWrap: 'wrap',
-  },
-  userNameChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
+  avatarFallback: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  profileMeta: { flex: 1, minWidth: 0 },
+  profileName: { fontSize: 19, includeFontPadding: false },
+  profileEmail: { fontSize: 12.5, fontFamily: Fonts.regular, marginTop: 2 },
+  editBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  profileChipsRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, flexWrap: 'wrap' },
+  userNameChip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, minHeight: 36, borderRadius: 20, borderWidth: 1 },
   userNameChipAt: { fontSize: 13, fontFamily: Fonts.bold },
   userNameChipText: { fontSize: 13, fontFamily: Fonts.semiBold },
-  providerBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
+  providerBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, minHeight: 36, borderRadius: 20, borderWidth: 1 },
   providerText: { fontSize: 12, fontFamily: Fonts.semiBold },
 
-  // ── Option card (glass) ───────────────────────────────────────────────────
-  optionCard: {
-    borderRadius: 20,
-    borderWidth: 1,
-    marginBottom: 4,
-    overflow: 'hidden',
-  },
-  optionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    gap: 12,
-  },
-  optionMeta: { flex: 1, gap: 2 },
-  optionLabel: { fontSize: 14, fontFamily: Fonts.medium },
-  optionValue: { fontSize: 12, fontFamily: Fonts.regular },
-  optionBadge: {
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
-    paddingHorizontal: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  optionBadgeText: { color: '#fff', fontSize: 11, fontFamily: Fonts.bold },
-  optionDivider: { height: StyleSheet.hairlineWidth, marginLeft: 68 },
-
-  // ── Cerrar sesión ─────────────────────────────────────────────────────────
-  signOutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 16,
-    borderRadius: 50,
-    marginTop: 16,
-    marginBottom: 20,
-  },
-  signOutText: { fontSize: 15, fontFamily: Fonts.bold },
+  // ── Cerrar sesión / borrar cuenta ─────────────────────────────────────────
+  accActions: { marginTop: 26, gap: 6 },
+  deleteBtn: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 24 },
+  deleteText: { fontSize: 14, fontFamily: Fonts.semiBold },
 
   // ── Versión ───────────────────────────────────────────────────────────────
-  version: { textAlign: 'center', fontSize: 12, fontFamily: Fonts.regular },
+  version: { textAlign: 'center', fontSize: 12, fontFamily: Fonts.regular, marginTop: 12 },
+
+  // ── Hojas ─────────────────────────────────────────────────────────────────
+  sheetLabel: { fontSize: 12, fontFamily: Fonts.bold, letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 6 },
+  seg: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 24, borderWidth: 1 },
+  segBtn: { flex: 1, minHeight: 44, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  segText: { fontSize: 14, fontFamily: Fonts.semiBold },
+  warnList: { borderRadius: 16, padding: 14, gap: 10, marginTop: 4 },
+  warnItem: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  warnText: { flex: 1, fontSize: 13.5, lineHeight: 19, fontFamily: Fonts.medium },
+  pinLabel: { fontSize: 14, fontFamily: Fonts.semiBold, textAlign: 'center', marginTop: 8 },
+  pinHint: { fontSize: 13, lineHeight: 19, fontFamily: Fonts.regular, textAlign: 'center', marginTop: 8 },
+  pinError: { fontSize: 13, fontFamily: Fonts.semiBold, textAlign: 'center' },
 
   // ── ChangePinModal ────────────────────────────────────────────────────────
   modalOverlay: { flex: 1, justifyContent: 'flex-end' },
