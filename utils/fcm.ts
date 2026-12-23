@@ -6,10 +6,10 @@ export async function fcmSupported(): Promise<boolean> {
   return false;
 }
 
-export async function fcmGetToken(_vapidKey: string, _registration: unknown): Promise<string> {
+export async function fcmGetToken(_vapidKey: string | undefined, _registration: unknown): Promise<string> {
   throw new Error('push-unavailable');
 }
 
-export async function fcmDeleteToken(_vapidKey: string, _registration: unknown): Promise<void> {
+export async function fcmDeleteToken(_vapidKey: string | undefined, _registration: unknown): Promise<void> {
   // nada que borrar
 }

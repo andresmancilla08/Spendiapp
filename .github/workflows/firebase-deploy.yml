@@ -1,15 +1,26 @@
-# Publica en Firebase (proyecto spendiapp-159e7) las reglas y las Cloud Functions.
+# Publica en Firebase (proyecto spendiapp-159e7) las reglas de Firestore y las Cloud
+# Functions, deja lista la app web de Firebase para los avisos y corre el script del
+# PIN 123456.
 #
-# Solo corre a mano (Actions › «Publicar Firebase» › Run workflow) y solo desde main:
-# nunca en un PR ni en un push.
+# Corre solo:
+#   - cuando llega a main un cambio en reglas, funciones, firebase.json, este archivo
+#     u ops/ (nunca en un PR);
+#   - o a mano, en Actions › «Publicar Firebase» › Run workflow.
 #
-# Entra a Google sin llaves: GitHub le presenta a Google un token de esta corrida
-# (Workload Identity Federation) y Google solo lo acepta si viene de
-# andresmancilla08/Spendiapp en la rama main. La configuración de una sola vez está en
-# docs/despliegue-firebase.md.
+# Entra a Google sin llaves (Workload Identity Federation): Google solo acepta el
+# token de esta corrida si viene de andresmancilla08/Spendiapp en main. La
+# configuración de una sola vez está en docs/despliegue-firebase.md.
 name: Publicar Firebase
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - functions/**
+      - firebase.json
+      - ops/**
+      - .github/workflows/firebase-deploy.yml
   workflow_dispatch:
     inputs:
       que_publicar:
@@ -22,20 +33,21 @@ on:
           - nada
         default: reglas y funciones
       borrar_funciones_viejas:
-        description: "Borrar las funciones que ya no están en el código (hoy: detectPremiumTampering)"
+        description: "Borrar las funciones que ya no están en el código"
         type: boolean
-        default: false
+        default: true
       script_pin:
-        description: "Script del PIN 123456. «proteger» solo cuando la web 2.77.0 ya esté en spendia.co"
+        description: "Script del PIN 123456. «auto» protege solo si spendia.co ya tiene la web nueva"
         type: choice
         options:
+          - auto
           - no correr
           - solo contar
           - proteger
-        default: no correr
+        default: auto
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 concurrency:
@@ -49,13 +61,18 @@ env:
   # aceptan tokens de este repo en main.
   GCP_WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
   GCP_DEPLOY_SA: github-deploy@spendiapp-159e7.iam.gserviceaccount.com
+  # En un push no hay inputs: valen los mismos valores por defecto.
+  QUE: ${{ inputs.que_publicar || 'reglas y funciones' }}
+  BORRAR: ${{ github.event_name == 'push' || inputs.borrar_funciones_viejas }}
+  PIN: ${{ inputs.script_pin || 'auto' }}
 
 jobs:
   publicar:
     name: Publicar en Firebase
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: github.ref == 'refs/heads/main'
+    # Mientras falte la configuración de una sola vez, un push no hace nada.
+    if: github.ref == 'refs/heads/main' && (vars.GCP_WIF_PROVIDER != '' || github.event_name == 'workflow_dispatch')
     steps:
       - name: Revisar que la configuración exista
         run: |
@@ -77,34 +94,60 @@ jobs:
           service_account: ${{ env.GCP_DEPLOY_SA }}
 
       - name: Instalar y compilar las funciones
-        if: inputs.que_publicar != 'nada' || inputs.script_pin != 'no correr'
         working-directory: functions
         run: |
           npm ci --no-audit --no-fund
           npm run build
 
       - name: Publicar
-        if: inputs.que_publicar != 'nada'
-        env:
-          QUE: ${{ inputs.que_publicar }}
-          BORRAR: ${{ inputs.borrar_funciones_viejas }}
+        if: env.QUE != 'nada'
         run: |
           case "$QUE" in
             "reglas y funciones") ONLY="firestore:rules,functions" ;;
             "solo reglas")        ONLY="firestore:rules" ;;
             "solo funciones")     ONLY="functions" ;;
           esac
-          # --force solo borra funciones: los índices y Storage no se tocan aquí.
+          # --force solo borra funciones que salieron del código: los índices y
+          # Storage no se publican aquí.
           FORCE=""
           if [ "$BORRAR" = "true" ]; then FORCE="--force"; fi
-          echo "Publicando: $ONLY ${FORCE:+(con borrado de funciones viejas)}"
+          echo "Publicando: $ONLY ${FORCE:+(borrando funciones viejas)}"
           npx -y firebase-tools@14 deploy --only "$ONLY" --project "$FIREBASE_PROJECT" --non-interactive $FORCE
 
-      - name: Script del PIN 123456
-        if: inputs.script_pin != 'no correr'
-        env:
-          MODO: ${{ inputs.script_pin }}
+      - name: App web de Firebase para los avisos
         run: |
+          set -euo pipefail
+          FB="npx -y firebase-tools@14 --project $FIREBASE_PROJECT --non-interactive"
+          APP_ID=$($FB apps:list WEB --json | jq -r '[.result[] | select(.displayName=="Spendia Web")][0].appId // empty')
+          if [ -z "$APP_ID" ]; then
+            APP_ID=$($FB apps:create WEB "Spendia Web" --json | jq -r '.result.appId')
+          fi
+          echo "App web: $APP_ID"
+          CURRENT=$(jq -r '.appId' config/firebase-web-app.json)
+          if [ "$APP_ID" != "$CURRENT" ]; then
+            jq --arg id "$APP_ID" '.appId = $id' config/firebase-web-app.json > /tmp/web.json
+            mv /tmp/web.json config/firebase-web-app.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add config/firebase-web-app.json
+            git commit -m "chore: appId de la app web de Firebase (avisos push)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Script del PIN 123456
+        if: env.PIN != 'no correr'
+        run: |
+          MODO="$PIN"
+          if [ "$MODO" = "auto" ]; then
+            # La web 2.77.0 trae el código de 6 dígitos y el aviso push en su sw.js.
+            if curl -fsSL https://spendia.co/sw.js | grep -q 'spendia:navigate'; then
+              MODO="proteger"
+            else
+              MODO="solo contar"
+            fi
+          fi
+          echo "Script del PIN: $MODO"
           if [ "$MODO" = "proteger" ]; then
             node scripts/rotate-default-pins.js --confirm
           else

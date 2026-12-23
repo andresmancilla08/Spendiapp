@@ -5,6 +5,8 @@ import { getFirestore } from 'firebase/firestore';
 import { getFunctions } from 'firebase/functions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
+// La escribe el workflow «Publicar Firebase» al crear la app web de Firebase.
+import firebaseWebApp from './firebase-web-app.json';
 
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -18,7 +20,7 @@ const firebaseConfig = {
   appId: Platform.OS === 'ios'
     ? process.env.EXPO_PUBLIC_FIREBASE_APP_ID_IOS
     : Platform.OS === 'web'
-      ? (process.env.EXPO_PUBLIC_FIREBASE_APP_ID_WEB || process.env.EXPO_PUBLIC_FIREBASE_APP_ID_ANDROID)
+      ? (process.env.EXPO_PUBLIC_FIREBASE_APP_ID_WEB || firebaseWebApp.appId || process.env.EXPO_PUBLIC_FIREBASE_APP_ID_ANDROID)
       : process.env.EXPO_PUBLIC_FIREBASE_APP_ID_ANDROID,
 };
 

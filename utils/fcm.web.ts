@@ -22,8 +22,9 @@ export async function fcmSupported(): Promise<boolean> {
 }
 
 /** Token de este navegador. Requiere el permiso ya concedido. */
-export async function fcmGetToken(vapidKey: string, registration: ServiceWorkerRegistration): Promise<string> {
-  return getToken(instance(), { vapidKey, serviceWorkerRegistration: registration });
+export async function fcmGetToken(vapidKey: string | undefined, registration: ServiceWorkerRegistration): Promise<string> {
+  // Sin `vapidKey`, el SDK usa la clave pública por defecto de FCM.
+  return getToken(instance(), vapidKey ? { vapidKey, serviceWorkerRegistration: registration } : { serviceWorkerRegistration: registration });
 }
 
 /**
@@ -32,8 +33,8 @@ export async function fcmGetToken(vapidKey: string, registration: ServiceWorkerR
  * en esta sesión no hubo `getToken`, intentaría registrar `firebase-messaging-sw.js`,
  * que aquí no existe.
  */
-export async function fcmDeleteToken(vapidKey: string, registration: ServiceWorkerRegistration): Promise<void> {
+export async function fcmDeleteToken(vapidKey: string | undefined, registration: ServiceWorkerRegistration): Promise<void> {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-  await getToken(instance(), { vapidKey, serviceWorkerRegistration: registration });
+  await fcmGetToken(vapidKey, registration);
   await deleteToken(instance());
 }

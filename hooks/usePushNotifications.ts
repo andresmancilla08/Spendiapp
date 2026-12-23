@@ -6,7 +6,7 @@
  * preferencias por tipo viven en `users/{uid}.notifPrefs` (ver `useNotifPrefs`).
  *
  * Estados, en el orden en que se deciden:
- *   unavailable    nativo, o falta la clave VAPID en el build → "todavía no disponibles"
+ *   unavailable    nativo → "todavía no disponibles"
  *   needs-install  iPhone/iPad en Safari: iOS solo da push a la app agregada al inicio
  *   unsupported    el navegador no tiene Push API (o iOS < 16.4)
  *   denied         el usuario dijo «No permitir»: solo se arregla en Ajustes
@@ -32,7 +32,10 @@ export type PushStatus =
   | 'ready'
   | 'enabled';
 
-const VAPID_KEY = process.env.EXPO_PUBLIC_FCM_VAPID_KEY ?? '';
+// Clave VAPID propia, opcional. Sin ella, el SDK de Firebase usa la clave pública
+// por defecto de FCM y el servidor envía igual con el Admin SDK, así que no hace
+// falta generar nada en la consola para que los avisos funcionen.
+const VAPID_KEY = process.env.EXPO_PUBLIC_FCM_VAPID_KEY || undefined;
 const IS_WEB = Platform.OS === 'web';
 
 // ── Entorno ────────────────────────────────────────────────────────────────
@@ -91,7 +94,7 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
 function computeStatus(uid: string): PushStatus {
-  if (!IS_WEB || !VAPID_KEY) return 'unavailable';
+  if (!IS_WEB) return 'unavailable';
   if (isIOSDevice() && !isStandaloneApp()) return 'needs-install';
   if (!hasPushApis() || fcmOk === false) return 'unsupported';
   if (fcmOk === null) return 'checking';
@@ -119,7 +122,7 @@ async function saveToken(uid: string, token: string) {
 
 /** Activa los avisos en este dispositivo. Llamar desde el toque, sin await antes. */
 async function enablePush(uid: string): Promise<PushStatus> {
-  if (!uid || !hasPushApis() || !VAPID_KEY) return computeStatus(uid);
+  if (!uid || !hasPushApis()) return computeStatus(uid);
   // Lo primero, en el mismo tick del toque: si hubiera un await antes, iOS lo rechaza.
   const asked = Notification.requestPermission();
   const result = await asked;
@@ -149,7 +152,7 @@ export async function disablePushOnThisDevice(uid: string): Promise<void> {
   writeLocalToken(uid, null);
   notify();
   await deleteDoc(doc(db, 'users', uid, 'pushTokens', token)).catch(() => {});
-  if (hasPushApis() && VAPID_KEY) {
+  if (hasPushApis()) {
     try {
       const reg = await swRegistration();
       await fcmDeleteToken(VAPID_KEY, reg);
@@ -162,7 +165,7 @@ export async function disablePushOnThisDevice(uid: string): Promise<void> {
  * refresca `lastSeenAt`, que el servidor usa para olvidar dispositivos viejos.
  */
 export async function refreshPushToken(uid: string): Promise<void> {
-  if (!uid || !hasPushApis() || !VAPID_KEY || permission() !== 'granted') return;
+  if (!uid || !hasPushApis() || permission() !== 'granted') return;
   const stored = readLocalToken(uid);
   if (!stored) return;
   if (!(await ensureFcmChecked())) return;
