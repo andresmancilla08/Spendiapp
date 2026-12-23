@@ -1,0 +1,112 @@
+# Publica en Firebase (proyecto spendiapp-159e7) las reglas y las Cloud Functions.
+#
+# Solo corre a mano (Actions › «Publicar Firebase» › Run workflow) y solo desde main:
+# nunca en un PR ni en un push.
+#
+# Entra a Google sin llaves: GitHub le presenta a Google un token de esta corrida
+# (Workload Identity Federation) y Google solo lo acepta si viene de
+# andresmancilla08/Spendiapp en la rama main. La configuración de una sola vez está en
+# docs/despliegue-firebase.md.
+name: Publicar Firebase
+
+on:
+  workflow_dispatch:
+    inputs:
+      que_publicar:
+        description: "Qué publicar en Firebase"
+        type: choice
+        options:
+          - reglas y funciones
+          - solo reglas
+          - solo funciones
+          - nada
+        default: reglas y funciones
+      borrar_funciones_viejas:
+        description: "Borrar las funciones que ya no están en el código (hoy: detectPremiumTampering)"
+        type: boolean
+        default: false
+      script_pin:
+        description: "Script del PIN 123456. «proteger» solo cuando la web 2.77.0 ya esté en spendia.co"
+        type: choice
+        options:
+          - no correr
+          - solo contar
+          - proteger
+        default: no correr
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+env:
+  FIREBASE_PROJECT: spendiapp-159e7
+  GOOGLE_CLOUD_PROJECT: spendiapp-159e7
+  # No son secretos: identifican el proveedor y la cuenta de servicio, que solo
+  # aceptan tokens de este repo en main.
+  GCP_WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+  GCP_DEPLOY_SA: github-deploy@spendiapp-159e7.iam.gserviceaccount.com
+
+jobs:
+  publicar:
+    name: Publicar en Firebase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Revisar que la configuración exista
+        run: |
+          if [ -z "$GCP_WIF_PROVIDER" ]; then
+            echo "::error::Falta la variable GCP_WIF_PROVIDER del repo. Ver docs/despliegue-firebase.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Entrar a Google Cloud sin llaves
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_DEPLOY_SA }}
+
+      - name: Instalar y compilar las funciones
+        if: inputs.que_publicar != 'nada' || inputs.script_pin != 'no correr'
+        working-directory: functions
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Publicar
+        if: inputs.que_publicar != 'nada'
+        env:
+          QUE: ${{ inputs.que_publicar }}
+          BORRAR: ${{ inputs.borrar_funciones_viejas }}
+        run: |
+          case "$QUE" in
+            "reglas y funciones") ONLY="firestore:rules,functions" ;;
+            "solo reglas")        ONLY="firestore:rules" ;;
+            "solo funciones")     ONLY="functions" ;;
+          esac
+          # --force solo borra funciones: los índices y Storage no se tocan aquí.
+          FORCE=""
+          if [ "$BORRAR" = "true" ]; then FORCE="--force"; fi
+          echo "Publicando: $ONLY ${FORCE:+(con borrado de funciones viejas)}"
+          npx -y firebase-tools@14 deploy --only "$ONLY" --project "$FIREBASE_PROJECT" --non-interactive $FORCE
+
+      - name: Script del PIN 123456
+        if: inputs.script_pin != 'no correr'
+        env:
+          MODO: ${{ inputs.script_pin }}
+        run: |
+          if [ "$MODO" = "proteger" ]; then
+            node scripts/rotate-default-pins.js --confirm
+          else
+            node scripts/rotate-default-pins.js
+          fi
