@@ -368,3 +368,10 @@ prototipo: `docs/simulador-presupuesto-propuestas.html`. Aritmética: `utils/sal
 - **Descartado:** A (el monto baja pero el ícono sigue robando ancho) y B (card más alto).
 - **Estado:** vigente.
 
+
+## Logo Flujo (2026-12-22)
+- **Qué se eligió:** logo nuevo «Flujo»: una S de cinta con giro en el centro, del cian al lima, solo con la paleta Deep Water (cian #00ACC1/#4DD0E1, petróleo #006978/#0097A7, verde azulado #00897B/#00A896, lima #C0CA33). Ícono sobre degradado radial #00586A → #062830 → #0D1A1C. Nombre en Sora ExtraBold, en minúsculas y convertido a vectores.
+- **Por qué:** el logo anterior era un PNG con brillo tipo 3D que se perdía en tamaños pequeños y no tenía versión vectorial ni de una tinta. El dueño pidió un logo llamativo, con degradado y volumen, que respete la paleta de la app.
+- **Descartado:** Mitades, Porción y Bolsillo (planos, apagados); Flujo/Impulso/Moneda en azul, violeta, verde neón y dorado (fuera de la paleta); Impulso y Moneda en la paleta.
+- **Fuente:** vectores maestros en `assets/brand/` (símbolo, una tinta, ícono, logo horizontal claro y oscuro). Los PNG de `assets/` y `public/` salen de ahí.
+- **Estado:** vigente.

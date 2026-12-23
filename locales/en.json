@@ -1083,6 +1083,10 @@
       "title": "Your account, better protected",
       "item1": "The PIN recovery code now has 6 digits",
       "item2": "Recovering your PIN on spendia.co works again"
+    },
+    "newLogo": {
+      "title": "Spendia has a new logo",
+      "item1": "A ribbon S in the app’s own colors, from cyan to lime: the money that comes in and the money that goes out."
     }
   },
   "incomeClaim": {

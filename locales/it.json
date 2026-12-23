@@ -1083,6 +1083,10 @@
       "title": "Il tuo account, più protetto",
       "item1": "Il codice per recuperare il PIN ora ha 6 cifre",
       "item2": "Recuperare il PIN da spendia.co funziona di nuovo"
+    },
+    "newLogo": {
+      "title": "Spendia ha un nuovo logo",
+      "item1": "Una S a nastro nei colori dell’app, dal ciano al lime: i soldi che entrano e quelli che escono."
     }
   },
   "incomeClaim": {
