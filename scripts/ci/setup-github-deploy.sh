@@ -17,6 +17,18 @@ SA="$SA_NAME@$P.iam.gserviceaccount.com"
 POOL=github
 PROVIDER=spendiapp
 
+# Google tarda unos segundos en reconocer una cuenta de servicio recién creada:
+# reintenta un comando hasta 10 veces, con 6 s entre intentos.
+retry() {
+  local n=0
+  until "$@"; do
+    n=$((n + 1))
+    if [ "$n" -ge 10 ]; then return 1; fi
+    echo "  …esperando a Google (intento $n de 10)"
+    sleep 6
+  done
+}
+
 gcloud config set project "$P" >/dev/null
 PN=$(gcloud projects describe "$P" --format='value(projectNumber)')
 
@@ -46,7 +58,7 @@ for ROLE in \
   roles/serviceusage.serviceUsageConsumer \
   roles/datastore.user \
   roles/firebaseauth.admin; do
-  gcloud projects add-iam-policy-binding "$P" --member "serviceAccount:$SA" --role "$ROLE" --condition=None --quiet >/dev/null
+  retry gcloud projects add-iam-policy-binding "$P" --member "serviceAccount:$SA" --role "$ROLE" --condition=None --quiet >/dev/null
 done
 
 echo "4/7 Proveedor de identidad para $REPO (solo main)"
@@ -60,7 +72,7 @@ gcloud iam workload-identity-pools providers describe "$PROVIDER" --project "$P"
     --attribute-condition "assertion.repository=='$REPO' && assertion.ref=='refs/heads/main'" >/dev/null
 
 echo "5/7 Permitir que ese repo use la cuenta de servicio"
-gcloud iam service-accounts add-iam-policy-binding "$SA" --project "$P" \
+retry gcloud iam service-accounts add-iam-policy-binding "$SA" --project "$P" \
   --role roles/iam.workloadIdentityUser \
   --member "principalSet://iam.googleapis.com/projects/$PN/locations/global/workloadIdentityPools/$POOL/attribute.repository/$REPO" >/dev/null
 
