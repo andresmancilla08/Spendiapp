@@ -1122,7 +1122,7 @@
     "dismiss": "Entendido",
     "push": {
       "title": "Spendia te avisa a tiempo",
-      "item1": "Activa los avisos en Perfil › Avisos: cortes de tarjeta, gastos fijos, presupuestos y amigos",
+      "item1": "Los avisos vienen activos: toca «Activar» en el inicio y listo. Puedes apagarlos en Perfil › Avisos",
       "item2": "En iPhone, primero agrega Spendia a tu pantalla de inicio"
     },
     "account": {
@@ -2489,5 +2489,13 @@
       "unsupported": "No disponibles en este navegador",
       "unavailable": "Muy pronto"
     }
+  },
+  "pushPrompt": {
+    "title": "Activa los avisos",
+    "subtitle": "Te avisamos de cortes de tarjeta, gastos fijos, presupuestos y amigos. Puedes apagarlos cuando quieras en Perfil › Avisos.",
+    "enable": "Activar",
+    "later": "Ahora no",
+    "enabledToast": "Listo, los avisos están activos",
+    "error": "No se pudieron activar los avisos. Inténtalo en Perfil › Avisos."
   }
 }

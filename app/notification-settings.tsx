@@ -24,6 +24,7 @@ import { useAuthStore } from '../store/authStore';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { usePushNotifications } from '../hooks/usePushNotifications';
+import { markPushOptOut, clearPushOptOut } from '../utils/pushPrompt';
 import { useNotifPrefs, type NotifToggleKey } from '../hooks/useNotifPrefs';
 import { readableTint } from '../utils/contrast';
 import { formatTime } from '../utils/dateLocale';
@@ -76,6 +77,7 @@ export default function NotificationSettingsScreen() {
     push.enable()
       .then((s) => {
         if (s === 'enabled') {
+          if (uid) clearPushOptOut(uid);
           save({ enabled: true });
           showToast(t('notifSettings.enabledToast'), 'success');
         }
@@ -84,6 +86,7 @@ export default function NotificationSettingsScreen() {
   };
 
   const handleDisable = () => {
+    if (uid) markPushOptOut(uid);
     push.disable()
       .then(() => showToast(t('notifSettings.disabledToast', { device }), 'info'))
       .catch(() => showToast(t('notifSettings.saveError'), 'error'));

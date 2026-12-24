@@ -33,7 +33,7 @@ export const DEFAULT_NOTIF_PREFS: NotifPrefs = {
   budget: true,
   friends: true,
   goals: true,
-  weekly: false,
+  weekly: true,
   reminderHour: 7,
   quietStart: 22,
   quietEnd: 7,

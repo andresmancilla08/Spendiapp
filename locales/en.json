@@ -1122,7 +1122,7 @@
     "dismiss": "Got it",
     "push": {
       "title": "Spendia lets you know in time",
-      "item1": "Turn on alerts in Profile › Alerts: card closing dates, fixed expenses, budgets and friends",
+      "item1": "Alerts are on by default: tap «Turn on» on the home screen and you're set. You can turn them off in Profile › Alerts",
       "item2": "On iPhone, add Spendia to your Home Screen first"
     },
     "account": {
@@ -2489,5 +2489,13 @@
       "unsupported": "Not available in this browser",
       "unavailable": "Coming soon"
     }
+  },
+  "pushPrompt": {
+    "title": "Turn on alerts",
+    "subtitle": "We'll let you know about card cut-off dates, fixed expenses, budgets and friends. You can turn them off anytime in Profile › Alerts.",
+    "enable": "Turn on",
+    "later": "Not now",
+    "enabledToast": "Done, alerts are on",
+    "error": "Alerts couldn't be turned on. Try again in Profile › Alerts."
   }
 }

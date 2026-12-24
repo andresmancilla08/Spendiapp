@@ -39,6 +39,7 @@ import CategoryBars, { CategorySegment } from '../../components/insights/Categor
 import { useHistoryStore } from '../../store/historyStore';
 import { Fonts } from '../../config/fonts';
 import PwaInstallBanner from '../../components/PwaInstallBanner';
+import PushPromptBanner from '../../components/PushPromptBanner';
 import NotificationBell from '../../components/NotificationBell';
 import WhatsNew, { WHATS_NEW_VERSION } from '../../components/WhatsNew';
 import { getUserProfile, setWhatsNewSeen } from '../../hooks/useUserProfile';
@@ -558,6 +559,9 @@ export default function HomeScreen() {
 
         {/* PWA Install Banner */}
         {Platform.OS === 'web' && !loading && !refreshing && <PwaInstallBanner />}
+
+        {/* Avisos activos por defecto: pide el permiso con un toque */}
+        {Platform.OS === 'web' && !loading && !refreshing && user?.uid && <PushPromptBanner uid={user.uid} />}
 
         {/* Balance card — siempre visible para mantener el selector de mes fijo */}
         <BalanceCard
