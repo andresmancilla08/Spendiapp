@@ -30,8 +30,37 @@ const admin = require('firebase-admin');
 
 const DRY_RUN = !process.argv.slice(2).includes('--confirm');
 
-admin.initializeApp();
-const db = admin.firestore();
+// En GitHub Actions la credencial es de Workload Identity Federation
+// ("external_account"), que firebase-admin no lee como archivo. En ese caso se le
+// pasa un token pedido con google-auth-library, que sí la entiende. En Cloud Shell
+// o con `gcloud auth application-default login` sigue igual que antes.
+let externalAccount = false;
+function initAdmin() {
+  const projectId = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT;
+  const credPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  let type = '';
+  try { type = credPath ? JSON.parse(require('fs').readFileSync(credPath, 'utf8')).type : ''; } catch { /* sin archivo */ }
+  if (type !== 'external_account') return admin.initializeApp(projectId ? { projectId } : undefined);
+  externalAccount = true;
+  const { GoogleAuth } = require('google-auth-library');
+  const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
+  return admin.initializeApp({
+    projectId,
+    credential: {
+      async getAccessToken() {
+        const client = await auth.getClient();
+        const { token } = await client.getAccessToken();
+        return { access_token: token, expires_in: 3000 };
+      },
+    },
+  });
+}
+initAdmin();
+// Con esa credencial, Firestore se abre con su cliente directo (lee las
+// credenciales por defecto, incluida la federada); admin.firestore() no lo admite.
+const db = externalAccount
+  ? new (require('@google-cloud/firestore').Firestore)({ projectId: process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT })
+  : admin.firestore();
 
 async function main() {
   const snap = await db.collection('users').where('pinV2', '==', false).get();
