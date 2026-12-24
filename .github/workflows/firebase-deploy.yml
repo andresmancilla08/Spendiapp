@@ -115,6 +115,8 @@ jobs:
           npx -y firebase-tools@14 deploy --only "$ONLY" --project "$FIREBASE_PROJECT" --non-interactive $FORCE
 
       - name: App web de Firebase para los avisos
+        # Si falla, lo publicado arriba ya quedó; que no impida el script del PIN.
+        continue-on-error: true
         run: |
           set -euo pipefail
           FB="npx -y firebase-tools@14 --project $FIREBASE_PROJECT --non-interactive"
