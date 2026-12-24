@@ -34,3 +34,25 @@ export function markPushOptOut(uid: string): void {
 export function clearPushOptOut(uid: string): void {
   storage()?.removeItem(optOutKey(uid));
 }
+
+/**
+ * Safari (iPhone, iPad y Mac) solo deja pedir el permiso de avisos dentro de un
+ * toque. Chrome, Edge y Firefox lo permiten al abrir la app.
+ */
+export function permissionNeedsGesture(): boolean {
+  if (typeof navigator === 'undefined') return true;
+  const ua = navigator.userAgent;
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  return /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS|Android/.test(ua);
+}
+
+const autoAskKey = 'spendia.pushPrompt.autoAsked';
+
+/** Se pide solo una vez por sesión: si la persona cierra el cuadro, queda el banner. */
+export function takeAutoAskTurn(): boolean {
+  try {
+    if (typeof window === 'undefined' || window.sessionStorage.getItem(autoAskKey)) return false;
+    window.sessionStorage.setItem(autoAskKey, '1');
+    return true;
+  } catch { return false; }
+}
