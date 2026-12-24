@@ -269,14 +269,29 @@ async function budgetReminder(uid, txs, today) {
         url: '/budget', tag,
     };
 }
+/**
+ * Cuentas con al menos un dispositivo que dio el permiso. Los avisos vienen
+ * activos por defecto, así que no se filtra por `notifPrefs.enabled`: quien nunca
+ * tocó sus preferencias también cuenta, y quien los apagó se salta con `wants`.
+ */
+async function usersWithPush() {
+    const tokens = await db().collectionGroup('pushTokens').select().get();
+    const uids = [...new Set(tokens.docs.map((d) => { var _a; return (_a = d.ref.parent.parent) === null || _a === void 0 ? void 0 : _a.id; }).filter((x) => !!x))];
+    const out = [];
+    for (let i = 0; i < uids.length; i += 100) {
+        const refs = uids.slice(i, i + 100).map((id) => db().collection('users').doc(id));
+        out.push(...(await db().getAll(...refs)).filter((d) => d.exists));
+    }
+    return out;
+}
 /** Corre cada hora: atiende a quienes tienen su hora de recordatorios ahora. */
 async function runDailyReminders(nowMs = Date.now()) {
-    var _a;
+    var _a, _b;
     const today = (0, pushLogic_1.bogotaNow)(nowMs);
-    const users = await db().collection('users').where('notifPrefs.enabled', '==', true).get();
+    const users = await usersWithPush();
     let sent = 0;
-    for (const u of users.docs) {
-        const prefs = (0, pushLogic_1.normalizePrefs)(u.data().notifPrefs);
+    for (const u of users) {
+        const prefs = (0, pushLogic_1.normalizePrefs)((_a = u.data()) === null || _a === void 0 ? void 0 : _a.notifPrefs);
         if (prefs.reminderHour !== today.hour)
             continue;
         try {
@@ -303,19 +318,19 @@ async function runDailyReminders(nowMs = Date.now()) {
                 sent += await sendToTokens(u.id, m);
         }
         catch (err) {
-            console.error(`[pushDailyReminders] ${u.id}:`, (_a = err === null || err === void 0 ? void 0 : err.message) !== null && _a !== void 0 ? _a : err);
+            console.error(`[pushDailyReminders] ${u.id}:`, (_b = err === null || err === void 0 ? void 0 : err.message) !== null && _b !== void 0 ? _b : err);
         }
     }
     console.log(`[pushDailyReminders] ${today.hour}h: ${sent} avisos enviados`);
 }
 /** Domingo en la noche: cuánto se gastó en los últimos 7 días y en qué. */
 async function runWeeklySummary(nowMs = Date.now()) {
-    var _a, _b;
-    const users = await db().collection('users').where('notifPrefs.enabled', '==', true).get();
+    var _a, _b, _c;
+    const users = await usersWithPush();
     const from = admin.firestore.Timestamp.fromMillis(nowMs - 7 * 24 * 3600e3);
     const to = admin.firestore.Timestamp.fromMillis(nowMs);
-    for (const u of users.docs) {
-        const prefs = (0, pushLogic_1.normalizePrefs)(u.data().notifPrefs);
+    for (const u of users) {
+        const prefs = (0, pushLogic_1.normalizePrefs)((_a = u.data()) === null || _a === void 0 ? void 0 : _a.notifPrefs);
         if (!(0, pushLogic_1.wants)(prefs, 'weekly'))
             continue;
         try {
@@ -329,7 +344,7 @@ async function runWeeklySummary(nowMs = Date.now()) {
                     continue;
                 const v = (0, pushLogic_1.effectiveAmount)(t);
                 total += v;
-                byCat[t.category] = ((_a = byCat[t.category]) !== null && _a !== void 0 ? _a : 0) + v;
+                byCat[t.category] = ((_b = byCat[t.category]) !== null && _b !== void 0 ? _b : 0) + v;
             }
             const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
             await sendToTokens(u.id, {
@@ -340,7 +355,7 @@ async function runWeeklySummary(nowMs = Date.now()) {
             });
         }
         catch (err) {
-            console.error(`[pushWeeklySummary] ${u.id}:`, (_b = err === null || err === void 0 ? void 0 : err.message) !== null && _b !== void 0 ? _b : err);
+            console.error(`[pushWeeklySummary] ${u.id}:`, (_c = err === null || err === void 0 ? void 0 : err.message) !== null && _c !== void 0 ? _c : err);
         }
     }
 }

@@ -26,7 +26,7 @@ export const DEFAULT_PREFS: NotifPrefs = {
   budget: true,
   friends: true,
   goals: true,
-  weekly: false,
+  weekly: true,
   reminderHour: 7,
   quietStart: 22,
   quietEnd: 7,
@@ -38,11 +38,13 @@ const boolOr = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
 
 /** Sin `notifPrefs` la persona nunca activó los avisos: `enabled` queda en false. */
 export function normalizePrefs(raw: unknown): NotifPrefs {
-  if (!raw || typeof raw !== 'object') return { ...DEFAULT_PREFS, enabled: false };
+  // Activos por defecto: quien nunca tocó sus preferencias recibe todos los avisos
+  // (si su dispositivo dio el permiso). Quien los apagó tiene enabled: false guardado.
+  if (!raw || typeof raw !== 'object') return { ...DEFAULT_PREFS };
   const r = raw as Record<string, unknown>;
   const d = DEFAULT_PREFS;
   return {
-    enabled: boolOr(r.enabled, false),
+    enabled: boolOr(r.enabled, d.enabled),
     cards: boolOr(r.cards, d.cards),
     fixed: boolOr(r.fixed, d.fixed),
     budget: boolOr(r.budget, d.budget),
@@ -196,8 +198,10 @@ export function clip(s: unknown, max: number): string {
 
 if (require.main === module) {
   // Preferencias
-  assert.equal(normalizePrefs(undefined).enabled, false);
-  assert.equal(normalizePrefs({ enabled: true }).weekly, false);
+  assert.equal(normalizePrefs(undefined).enabled, true);
+  assert.equal(normalizePrefs(undefined).weekly, true);
+  assert.equal(normalizePrefs({ enabled: false }).enabled, false);
+  assert.equal(normalizePrefs({ weekly: false }).weekly, false);
   assert.equal(normalizePrefs({ enabled: true, reminderHour: 30 }).reminderHour, 7);
 
   // No molestar

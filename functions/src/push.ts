@@ -231,13 +231,29 @@ async function budgetReminder(uid: string, txs: TxLite[], today: LocalDay): Prom
   };
 }
 
+/**
+ * Cuentas con al menos un dispositivo que dio el permiso. Los avisos vienen
+ * activos por defecto, así que no se filtra por `notifPrefs.enabled`: quien nunca
+ * tocó sus preferencias también cuenta, y quien los apagó se salta con `wants`.
+ */
+async function usersWithPush(): Promise<FirebaseFirestore.DocumentSnapshot[]> {
+  const tokens = await db().collectionGroup('pushTokens').select().get();
+  const uids = [...new Set(tokens.docs.map((d) => d.ref.parent.parent?.id).filter((x): x is string => !!x))];
+  const out: FirebaseFirestore.DocumentSnapshot[] = [];
+  for (let i = 0; i < uids.length; i += 100) {
+    const refs = uids.slice(i, i + 100).map((id) => db().collection('users').doc(id));
+    out.push(...(await db().getAll(...refs)).filter((d) => d.exists));
+  }
+  return out;
+}
+
 /** Corre cada hora: atiende a quienes tienen su hora de recordatorios ahora. */
 export async function runDailyReminders(nowMs = Date.now()) {
   const today = bogotaNow(nowMs);
-  const users = await db().collection('users').where('notifPrefs.enabled', '==', true).get();
+  const users = await usersWithPush();
   let sent = 0;
-  for (const u of users.docs) {
-    const prefs = normalizePrefs(u.data().notifPrefs);
+  for (const u of users) {
+    const prefs = normalizePrefs(u.data()?.notifPrefs);
     if (prefs.reminderHour !== today.hour) continue;
     try {
       const msgs: PushMessage[] = [];
@@ -266,11 +282,11 @@ export async function runDailyReminders(nowMs = Date.now()) {
 
 /** Domingo en la noche: cuánto se gastó en los últimos 7 días y en qué. */
 export async function runWeeklySummary(nowMs = Date.now()) {
-  const users = await db().collection('users').where('notifPrefs.enabled', '==', true).get();
+  const users = await usersWithPush();
   const from = admin.firestore.Timestamp.fromMillis(nowMs - 7 * 24 * 3600e3);
   const to = admin.firestore.Timestamp.fromMillis(nowMs);
-  for (const u of users.docs) {
-    const prefs = normalizePrefs(u.data().notifPrefs);
+  for (const u of users) {
+    const prefs = normalizePrefs(u.data()?.notifPrefs);
     if (!wants(prefs, 'weekly')) continue;
     try {
       const snap = await db().collection('transactions').where('userId', '==', u.id)

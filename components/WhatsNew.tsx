@@ -50,18 +50,6 @@ const APP_FEATURES: Feature[] = [
     titleKey: 'whatsNew.push.title',
     items: ['whatsNew.push.item1', 'whatsNew.push.item2'],
   },
-  {
-    icon: 'person-outline',
-    colorKey: 'success',
-    titleKey: 'whatsNew.account.title',
-    items: ['whatsNew.account.item1', 'whatsNew.account.item2'],
-  },
-  {
-    icon: 'sparkles-outline',
-    colorKey: 'primary',
-    titleKey: 'whatsNew.newLogo.title',
-    items: ['whatsNew.newLogo.item1'],
-  },
 ];
 export default function WhatsNew({ visible, onDismiss }: WhatsNewProps) {
   const { colors, isDark } = useTheme();

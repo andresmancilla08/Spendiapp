@@ -1122,7 +1122,7 @@
     "dismiss": "Ho capito",
     "push": {
       "title": "Spendia ti avvisa in tempo",
-      "item1": "Attiva gli avvisi in Profilo › Avvisi: chiusura delle carte, spese fisse, budget e amici",
+      "item1": "Gli avvisi sono attivi di default: tocca «Attiva» nella home e sei a posto. Puoi disattivarli in Profilo › Avvisi",
       "item2": "Su iPhone, aggiungi prima Spendia alla schermata Home"
     },
     "account": {
@@ -2489,5 +2489,13 @@
       "unsupported": "Non disponibili in questo browser",
       "unavailable": "In arrivo"
     }
+  },
+  "pushPrompt": {
+    "title": "Attiva gli avvisi",
+    "subtitle": "Ti avvisiamo di chiusure delle carte, spese fisse, budget e amici. Puoi disattivarli quando vuoi in Profilo › Avvisi.",
+    "enable": "Attiva",
+    "later": "Non ora",
+    "enabledToast": "Fatto, gli avvisi sono attivi",
+    "error": "Non è stato possibile attivare gli avvisi. Riprova in Profilo › Avvisi."
   }
 }
